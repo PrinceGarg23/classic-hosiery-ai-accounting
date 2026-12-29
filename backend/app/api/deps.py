@@ -16,10 +16,13 @@ from app.services.dashboard_service import DashboardService
 from app.services.data_exchange_service import DataExchangeService
 from app.services.demo_service import DemoService
 from app.services.entry_service import EntryService
+from app.services.expense_service import ExpenseService
 from app.services.invoice_service import InvoiceService
 from app.services.item_service import ItemService
 from app.services.party_service import PartyService
+from app.services.payment_service import PaymentService
 from app.services.report_service import ReportService
+from app.services.search_service import SearchService
 from app.services.settings_service import SettingsService
 
 
@@ -116,3 +119,18 @@ def require_roles(*roles: UserRole) -> Callable[..., User]:
 
 require_admin = require_roles(UserRole.ADMIN)
 """Shared admin guard (singleton so routes avoid call-in-default)."""
+
+
+def get_expense_service(db: Session = Depends(get_db)) -> ExpenseService:
+    """Expense service bound to the request session."""
+    return ExpenseService(db)
+
+
+def get_payment_service(db: Session = Depends(get_db)) -> PaymentService:
+    """Payments ledger service bound to the request session."""
+    return PaymentService(db)
+
+
+def get_search_service(db: Session = Depends(get_db)) -> SearchService:
+    """Global search service bound to the request session."""
+    return SearchService(db)

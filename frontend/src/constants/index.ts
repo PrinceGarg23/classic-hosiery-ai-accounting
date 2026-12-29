@@ -24,6 +24,15 @@ export const ApiPaths = {
   settings: `${API_BASE}/settings`,
   demoReset: `${API_BASE}/settings/demo/reset`,
   audit: `${API_BASE}/audit`,
+  expenses: `${API_BASE}/expenses`,
+  expenseSummary: `${API_BASE}/expenses/summary`,
+  payments: `${API_BASE}/payments`,
+  search: `${API_BASE}/search`,
+  gstr1: `${API_BASE}/reports/gstr1`,
+  gstr1Csv: `${API_BASE}/reports/gstr1.csv`,
+  gstr3b: `${API_BASE}/reports/gstr3b`,
+  gstr3bCsv: `${API_BASE}/reports/gstr3b.csv`,
+  profit: `${API_BASE}/reports/profit`,
 } as const;
 
 export const APP_NAME = "Classic Hosiery";
@@ -62,7 +71,7 @@ export const invoicePdfPath = (entryId: number) =>
 
 export const NavLabels = {
   home: "Home", bills: "Invoices", parties: "Parties", items: "Products", reports: "Reports",
-  settings: "Settings",
+  settings: "Settings", accounts: "Accounts",
 } as const;
 
 export const ActionLabels = {
@@ -280,4 +289,98 @@ export const ShareLabels = {
   grandTotal: "Grand Total",
   balanceDue: "Balance Due",
   computerGenerated: "This is a computer-generated invoice.",
+} as const;
+
+export const partyStatementPath = (id: number) => `${API_BASE}/reports/party-statement/${id}`;
+export const partyStatementPdfPath = (id: number) => `${partyStatementPath(id)}/statement.pdf`;
+export const partyReminderPath = (id: number) => `${partyStatementPath(id)}/reminder`;
+
+export const ExpenseCategories = [
+  "rent", "salary", "transport", "packing", "utilities", "marketing", "maintenance", "other",
+] as const;
+export const PaymentModes = ["cash", "upi", "bank_transfer", "cheque", "card", "other"] as const;
+
+export const AccountLabels = {
+  title: "Accounts",
+  subtitle: "Expenses and every receipt or payment, in one place.",
+  expenses: "Expenses",
+  expensesHint: "Rent, salary, transport, packing and other operating costs.",
+  addExpense: "Add Expense",
+  category: "Category",
+  expenseDate: "Date",
+  amount: "Amount (₹)",
+  paymentMode: "Payment mode",
+  vendor: "Paid to (optional)",
+  monthlyTotal: "Expenses This Month",
+  noExpenses: "No expenses recorded yet.",
+  paymentsLedger: "Payments Ledger",
+  paymentsHint: "All receipts from customers and payments to suppliers.",
+  totalReceipts: "Receipts",
+  totalPayments: "Payments",
+  netMovement: "Net Movement",
+  receipt: "Receipt",
+  payment: "Payment",
+  allParties: "All parties",
+  allModes: "All modes",
+  allDirections: "Receipts & payments",
+  reference: "Reference (optional)",
+  noPayments: "No payments recorded yet.",
+  categoryLabels: {
+    rent: "Rent", salary: "Salary", transport: "Transport", packing: "Packing",
+    utilities: "Utilities", marketing: "Marketing", maintenance: "Maintenance", other: "Other",
+  } as Record<string, string>,
+  modeLabels: {
+    cash: "Cash", upi: "UPI", bank_transfer: "Bank Transfer",
+    cheque: "Cheque", card: "Card", other: "Other",
+  } as Record<string, string>,
+} as const;
+
+export const ReportLabels = {
+  gstr1: "GSTR-1 — Outward Supplies (This Month)",
+  gstr1Hint: "Invoice-wise sales register with B2B/B2C split and HSN summary. Reconcile with your accountant before filing.",
+  gstr3b: "GSTR-3B — Summary (This Month)",
+  gstr3bHint: "Output tax, input tax credit, and net payable by head.",
+  profit: "Profit Estimate (This Month)",
+  profitHint: "Sales minus cost of goods (purchase price) minus expenses. An estimate for decisions, not audited profit.",
+  downloadCsv: "Download CSV",
+  invoices: "Invoices",
+  b2b: "B2B taxable",
+  b2c: "B2C taxable",
+  taxable: "Taxable value",
+  totalTax: "Total tax",
+  outward: "Outward supplies",
+  inputCredit: "Input tax credit",
+  netPayable: "Net tax payable",
+  sales: "Sales (taxable)",
+  cogs: "Cost of goods sold",
+  grossProfit: "Gross profit",
+  expenses: "Expenses",
+  netProfit: "Net profit estimate",
+  margin: "margin",
+  statement: "Statement",
+  downloadStatement: "Statement PDF",
+  printStatement: "Print Statement",
+  sendReminder: "WhatsApp Reminder",
+  closingBalance: "Closing balance due",
+  openingBalance: "Opening balance",
+  totalBilled: "Total billed",
+  totalPaid: "Total paid",
+  date: "Date",
+  description: "Description",
+  debit: "Debit",
+  credit: "Credit",
+  balance: "Balance",
+  noStatementRows: "No bills or payments for this party yet.",
+} as const;
+
+export const SearchLabels = {
+  placeholder: "Search parties, products, invoices…",
+  hint: "Ctrl+K",
+  parties: "Parties",
+  items: "Products",
+  entries: "Invoices",
+  expenses: "Expenses",
+  noResults: "No matches found.",
+  shortcutsTitle: "Keyboard shortcuts",
+  shortcutsHint: "Ctrl/Cmd+K search · Alt+1–7 switch views · Esc close",
 } as const;

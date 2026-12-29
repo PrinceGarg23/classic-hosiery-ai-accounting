@@ -5,11 +5,15 @@ import { AppNav, type AppView } from "./components/AppNav";
 import { EntryForm } from "./components/EntryForm";
 import { RecentEntries } from "./components/RecentEntries";
 import { DataExchange } from "./components/DataExchange";
+import { GlobalSearch } from "./components/GlobalSearch";
 import { ReportsSection } from "./components/ReportsSection";
 import { SkeletonCards } from "./components/Skeleton";
 import { ToastProvider } from "./components/Toast";
 import { fetchSettings } from "./api/client";
-import { A11yLabels, APP_NAME, APP_TAGLINE, AuthLabels, SettingsLabels } from "./constants";
+import {
+  A11yLabels, APP_NAME, APP_TAGLINE, AuthLabels, SearchLabels, SettingsLabels,
+} from "./constants";
+import { AccountsPage } from "./pages/AccountsPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { LoginPage } from "./pages/LoginPage";
 import { ItemsPage, PartiesPage } from "./pages/MastersPage";
@@ -23,6 +27,21 @@ function Shell() {
     fetchSettings().then((s) => setDemoMode(s.demo_mode)).catch(() => {});
   }, []);
   useEffect(() => { if (user) refreshSettings(); }, [user, refreshSettings]);
+  useEffect(() => {
+    const views: AppView[] = [
+      "home", "bills", "parties", "items", "accounts", "reports", "settings",
+    ];
+    function onKey(event: KeyboardEvent) {
+      if (!event.altKey) return;
+      const index = Number(event.key) - 1;
+      if (index >= 0 && index < views.length) {
+        event.preventDefault();
+        setView(views[index]);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   if (loading) return <main className="app-main"><SkeletonCards count={6} /></main>;
   if (!user) return <LoginPage />;
   return (
@@ -45,6 +64,7 @@ function Shell() {
               cursor: "pointer", fontWeight: 600,
             }}>{AuthLabels.logout}</button>
           </span>
+          <GlobalSearch onNavigate={setView} />
           <AppNav view={view} onChange={setView} />
         </div>
       </header>
@@ -56,8 +76,12 @@ function Shell() {
         {view === "bills" && <RecentEntries />}
         {view === "parties" && <PartiesPage />}
         {view === "items" && <ItemsPage />}
+        {view === "accounts" && <AccountsPage />}
         {view === "reports" && <><ReportsSection /><DataExchange /></>}
         {view === "settings" && <SettingsPage onSettingsChange={refreshSettings} />}
+        <p className="shortcuts-hint" title={SearchLabels.shortcutsTitle}>
+          {SearchLabels.shortcutsHint}
+        </p>
       </main>
     </div>
   );

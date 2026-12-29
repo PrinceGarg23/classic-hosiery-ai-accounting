@@ -172,7 +172,7 @@ SETTINGS_SINGLETON_ID = 1
 SYSTEM_ACTOR_EMAIL = "system"
 WHATSAPP_SHARE_BASE_URL = "https://wa.me"
 DEFAULT_COUNTRY_CODE = "91"  # India; prepended to 10-digit party phones
-APP_VERSION = "0.3.0"
+APP_VERSION = "0.4.0"
 
 
 class AuditAction(StrEnum):
@@ -196,6 +196,8 @@ class AuditEntity(StrEnum):
     ITEM = "item"
     USER = "user"
     SETTINGS = "settings"
+    EXPENSE = "expense"
+    PAYMENT = "payment"
 
 
 class AdjustmentReason(StrEnum):
@@ -206,3 +208,61 @@ class AdjustmentReason(StrEnum):
     OPENING_STOCK = "opening_stock"
     SAMPLE = "sample"
     OTHER = "other"
+
+
+# --- Accounts: expenses, payments, GST filing reports ------------------------
+class ExpenseCategory(StrEnum):
+    """Operating expense categories for a wholesale shop."""
+
+    RENT = "rent"
+    SALARY = "salary"
+    TRANSPORT = "transport"
+    PACKING = "packing"
+    UTILITIES = "utilities"
+    MARKETING = "marketing"
+    MAINTENANCE = "maintenance"
+    OTHER = "other"
+
+
+class PaymentMode(StrEnum):
+    """How money moved for a receipt, payment, or expense."""
+
+    CASH = "cash"
+    UPI = "upi"
+    BANK_TRANSFER = "bank_transfer"
+    CHEQUE = "cheque"
+    CARD = "card"
+    OTHER = "other"
+
+
+class PaymentDirection(StrEnum):
+    """Receipt = money in from a customer; payment = money out to a supplier."""
+
+    RECEIPT = "receipt"
+    PAYMENT = "payment"
+
+
+GSTR1_CSV_FIELDS = [
+    "invoice_date",
+    "invoice_number",
+    "party_name",
+    "party_gstin",
+    "supply_type",
+    "place_of_supply",
+    "taxable_value",
+    "cgst_amount",
+    "sgst_amount",
+    "igst_amount",
+    "total_tax",
+    "total_amount",
+]
+GSTR3B_CSV_FIELDS = [
+    "section",
+    "taxable_value",
+    "cgst_amount",
+    "sgst_amount",
+    "igst_amount",
+    "total_tax",
+]
+STATEMENT_TITLE = "PARTY STATEMENT"
+SEARCH_RESULT_LIMIT = 8

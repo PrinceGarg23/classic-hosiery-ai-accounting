@@ -206,3 +206,23 @@ _Screenshots: dashboard, entry form, and reports._
 - **Demo mode**: banner while sample data is active; admins can reset
   demo data to the seed. Reset is refused once demo mode is off, so real
   records cannot be wiped by it.
+
+## Accounts complete
+
+- **Expenses module**: rent, salary, transport, packing, utilities,
+  marketing, maintenance and other categories with payment mode, monthly
+  summary with category breakup, and a dashboard widget.
+- **Payments ledger**: every receipt from a customer and payment to a
+  supplier is recorded with date, mode (cash/UPI/bank/cheque/card) and
+  reference; filter by party, date, direction and mode with
+  money-in/out totals. Recording a payment on a bill writes the ledger row.
+- **GST filing reports**: GSTR-1 style outward register (B2B/B2C split,
+  place of supply, HSN summary) and GSTR-3B style summary (output tax,
+  input credit, net payable by head), both with CSV export for the
+  accountant. Information only — reconcile before filing.
+- **Party statement**: dated bills/payments with running balance, print
+  view, PDF download, and a WhatsApp outstanding-balance reminder link.
+- **Profit estimate**: monthly sales − cost of goods (purchase price) −
+  expenses, with gross/net margins.
+- **Global search + keyboard shortcuts**: Ctrl/Cmd+K searches parties,
+  products, invoices and expenses; Alt+1–7 switches views on desktop.

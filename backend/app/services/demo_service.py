@@ -12,8 +12,10 @@ from sqlalchemy.orm import Session
 from app.core.constants import AuditAction, AuditEntity
 from app.core.exceptions import ConflictError
 from app.models.entry import EntryLine, LedgerEntry
+from app.models.expense import Expense
 from app.models.item import Item
 from app.models.party import Party
+from app.models.payment import Payment
 from app.models.stock_adjustment import StockAdjustment
 from app.models.user import User
 from app.schemas.settings import DemoResetResult
@@ -35,7 +37,7 @@ class DemoService:
                 "Demo reset is disabled because demo mode is off. "
                 "Turn demo mode on in Settings first if this is not real data."
             )
-        for model in (EntryLine, LedgerEntry, StockAdjustment, Item, Party):
+        for model in (Payment, Expense, EntryLine, LedgerEntry, StockAdjustment, Item, Party):
             self.db.execute(delete(model))
         record_audit(
             self.db,

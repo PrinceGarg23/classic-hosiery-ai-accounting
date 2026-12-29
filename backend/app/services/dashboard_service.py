@@ -9,6 +9,7 @@ from app.repositories.entry_repository import EntryRepository
 from app.repositories.item_repository import ItemRepository
 from app.repositories.party_repository import PartyRepository
 from app.schemas.dashboard import DashboardSummary, LowStockAlert
+from app.services.expense_service import ExpenseService
 from app.utils.dates import month_start
 from app.utils.money import to_money
 
@@ -17,6 +18,7 @@ class DashboardService:
     """Headline numbers for the shop dashboard."""
 
     def __init__(self, db: Session) -> None:
+        self.db = db
         self.parties = PartyRepository(db)
         self.items = ItemRepository(db)
         self.entries = EntryRepository(db)
@@ -44,6 +46,10 @@ class DashboardService:
             ),
             purchases_in_range=to_money(
                 self.entries.total_between(EntryType.PURCHASE, range_start, range_end)
+            ),
+            expenses_in_range=ExpenseService(self.db).total_between(range_start, range_end),
+            expenses_this_month=ExpenseService(self.db).total_between(
+                month_start(reference), reference
             ),
             low_stock_count=len(alerts),
             low_stock_items=[

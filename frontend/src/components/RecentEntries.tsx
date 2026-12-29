@@ -5,7 +5,10 @@ import {
   recordPayment, updateEntry,
 } from "../api/client";
 import type { Entry, Party } from "../api/types";
-import { ActionLabels, AuthLabels, FilterLabels, FormLabels, Labels, ShareLabels } from "../constants";
+import {
+  AccountLabels, ActionLabels, AuthLabels, FilterLabels, FormLabels, Labels,
+  PaymentModes, ShareLabels,
+} from "../constants";
 import { InvoicePrint } from "./InvoicePrint";
 import { SkeletonList } from "./Skeleton";
 import { useToast } from "./Toast";
@@ -31,6 +34,7 @@ export function RecentEntries() {
   const [editInvoice, setEditInvoice] = useState("");
   const [editNotes, setEditNotes] = useState("");
   const [payAmount, setPayAmount] = useState("");
+  const [payMode, setPayMode] = useState<string>(PaymentModes[0]);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -160,12 +164,18 @@ export function RecentEntries() {
                   <form className="assistant-row" onSubmit={(e) => {
                     e.preventDefault();
                     if (!payAmount || Number(payAmount) <= 0) { setError(Labels.invalidAmount); return; }
-                    void act(() => recordPayment(entry.id, payAmount));
+                    void act(() => recordPayment(entry.id, payAmount, payMode));
                   }}>
                     <input style={inputStyle} type="number" min="0.01" step="0.01" required
                       aria-label={ActionLabels.paymentAmount}
                       placeholder={ActionLabels.paymentAmount} value={payAmount}
                       onChange={(e) => setPayAmount(e.target.value)} />
+                    <select style={inputStyle} aria-label={AccountLabels.paymentMode}
+                      value={payMode} onChange={(e) => setPayMode(e.target.value)}>
+                      {PaymentModes.map((value) => (
+                        <option key={value} value={value}>{AccountLabels.modeLabels[value]}</option>
+                      ))}
+                    </select>
                     <button type="submit" style={primaryButtonStyle}>{ActionLabels.recordPayment}</button>
                   </form>
                 )}

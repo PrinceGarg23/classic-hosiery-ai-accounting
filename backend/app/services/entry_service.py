@@ -5,14 +5,22 @@ GST, write the entry and lines, move stock. Any failure rolls everything
 back — the ledger and stock can never disagree.
 """
 
+from datetime import date
 from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.core.constants import AuditAction, AuditEntity, EntryType
+from app.core.constants import (
+    AuditAction,
+    AuditEntity,
+    EntryType,
+    PaymentDirection,
+    PaymentMode,
+)
 from app.core.exceptions import ConflictError, NotFoundError, ValidationError
 from app.models.entry import EntryLine, LedgerEntry
+from app.models.payment import Payment
 from app.models.user import User
 from app.repositories.entry_repository import EntryRepository
 from app.repositories.item_repository import ItemRepository
@@ -95,6 +103,23 @@ class EntryService:
                 item.stock_quantity += quantity  # type: ignore[attr-defined]
 
         self.entries.add(entry)
+        if entry.amount_paid > 0:
+            self.db.add(
+                Payment(
+                    entry_id=entry.id,
+                    party_id=party.id,
+                    direction=(
+                        PaymentDirection.RECEIPT
+                        if payload.entry_type == EntryType.SALE
+                        else PaymentDirection.PAYMENT
+                    ),
+                    payment_date=payload.payment_date or payload.entry_date,
+                    amount=entry.amount_paid,
+                    mode=payload.payment_mode,
+                    reference=payload.payment_reference,
+                    created_by_user_id=actor.id if actor else None,
+                )
+            )
         record_audit(
             self.db,
             actor,
@@ -170,13 +195,37 @@ class EntryService:
         self.db.commit()
 
     def record_payment(
-        self, entry_id: int, amount: Decimal, actor: User | None = None
+        self,
+        entry_id: int,
+        amount: Decimal,
+        actor: User | None = None,
+        mode: PaymentMode = PaymentMode.CASH,
+        payment_date: date | None = None,
+        reference: str | None = None,
+        notes: str | None = None,
     ) -> LedgerEntry:
         """Record a payment against a bill; overpayment is rejected."""
         entry = self.get_entry(entry_id)
         if amount > entry.balance_due:
             raise ValidationError(f"Payment {amount} exceeds balance due {entry.balance_due}")
         entry.amount_paid = to_money(entry.amount_paid + amount)
+        self.db.add(
+            Payment(
+                entry_id=entry.id,
+                party_id=entry.party_id,
+                direction=(
+                    PaymentDirection.RECEIPT
+                    if entry.entry_type == EntryType.SALE
+                    else PaymentDirection.PAYMENT
+                ),
+                payment_date=payment_date or date.today(),
+                amount=to_money(amount),
+                mode=mode,
+                reference=reference,
+                notes=notes,
+                created_by_user_id=actor.id if actor else None,
+            )
+        )
         record_audit(
             self.db,
             actor,

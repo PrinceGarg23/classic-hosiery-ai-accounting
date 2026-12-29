@@ -5,7 +5,8 @@
  */
 import {
   ApiPaths, StorageKeys, invoicePdfPath, invoiceSharePath,
-  itemAdjustmentsPath, userPasswordPath, userPath,
+  itemAdjustmentsPath, partyReminderPath, partyStatementPath,
+  partyStatementPdfPath, userPasswordPath, userPath,
 } from "../constants";
 import type {
   AssistantAnswer,
@@ -26,6 +27,15 @@ import type {
   SalesByItemReport,
   TokenResponse,
   User,
+  Expense,
+  ExpenseSummary,
+  GlobalSearchResult,
+  Gstr1Report,
+  Gstr3bReport,
+  OutstandingReminder,
+  PartyStatement,
+  PaymentLedger,
+  ProfitReport,
 } from "./types";
 
 export function getToken(): string | null {
@@ -174,9 +184,12 @@ export function createEntry(payload: Record<string, unknown>): Promise<Entry> {
 export function fetchEntry(id: number): Promise<Entry> {
   return request<Entry>(`${ApiPaths.entries}/${id}`);
 }
-export function recordPayment(id: number, amount: string): Promise<Entry> {
+export function recordPayment(
+  id: number, amount: string, mode = "cash", reference?: string,
+): Promise<Entry> {
   return request<Entry>(`${ApiPaths.entries}/${id}/payments`, {
-    method: "POST", body: JSON.stringify({ amount }),
+    method: "POST",
+    body: JSON.stringify({ amount, mode, reference: reference || null }),
   });
 }
 export function updateEntry(id: number, payload: Record<string, unknown>): Promise<Entry> {
@@ -250,4 +263,75 @@ export function adjustStock(
 }
 export function fetchInvoiceShare(entryId: number): Promise<InvoiceShare> {
   return request<InvoiceShare>(invoiceSharePath(entryId));
+}
+
+
+export function fetchExpenses(): Promise<Expense[]> {
+  return request<Expense[]>(`${ApiPaths.expenses}?limit=100`);
+}
+export function createExpense(payload: Record<string, unknown>): Promise<Expense> {
+  return request<Expense>(ApiPaths.expenses, { method: "POST", body: JSON.stringify(payload) });
+}
+export function deleteExpense(id: number): Promise<void> {
+  return remove(`${ApiPaths.expenses}/${id}`);
+}
+export function fetchExpenseSummary(): Promise<ExpenseSummary> {
+  return request<ExpenseSummary>(ApiPaths.expenseSummary);
+}
+export interface PaymentFilters {
+  partyId?: number; direction?: string; mode?: string;
+  dateFrom?: string; dateTo?: string;
+}
+export function fetchPayments(filters?: PaymentFilters): Promise<PaymentLedger> {
+  const params = new URLSearchParams({ limit: "100" });
+  if (filters?.partyId) params.set("party_id", String(filters.partyId));
+  if (filters?.direction) params.set("direction", filters.direction);
+  if (filters?.mode) params.set("mode", filters.mode);
+  if (filters?.dateFrom) params.set("date_from", filters.dateFrom);
+  if (filters?.dateTo) params.set("date_to", filters.dateTo);
+  return request<PaymentLedger>(`${ApiPaths.payments}?${params.toString()}`);
+}
+export function fetchGstr1(): Promise<Gstr1Report> {
+  return request<Gstr1Report>(ApiPaths.gstr1);
+}
+export function fetchGstr3b(): Promise<Gstr3bReport> {
+  return request<Gstr3bReport>(ApiPaths.gstr3b);
+}
+export function fetchProfit(): Promise<ProfitReport> {
+  return request<ProfitReport>(ApiPaths.profit);
+}
+/** Download a report CSV (auth header required, so no plain link). */
+export async function downloadReportCsv(kind: "gstr1" | "gstr3b"): Promise<void> {
+  const path = kind === "gstr1" ? ApiPaths.gstr1Csv : ApiPaths.gstr3bCsv;
+  const response = await fetch(path, { headers: authHeaders() });
+  if (!response.ok) throw new Error(`Export failed: ${response.status}`);
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${kind}.csv`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+export function fetchPartyStatement(partyId: number): Promise<PartyStatement> {
+  return request<PartyStatement>(partyStatementPath(partyId));
+}
+export async function downloadPartyStatement(partyId: number, partyName: string): Promise<void> {
+  const response = await fetch(partyStatementPdfPath(partyId), { headers: authHeaders() });
+  if (!response.ok) throw new Error(`Statement failed: ${response.status}`);
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `statement-${partyName.replace(/\s+/g, "-").toLowerCase()}.pdf`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+export function fetchPartyReminder(partyId: number): Promise<OutstandingReminder> {
+  return request<OutstandingReminder>(partyReminderPath(partyId));
+}
+export function globalSearch(query: string): Promise<GlobalSearchResult> {
+  return request<GlobalSearchResult>(
+    `${ApiPaths.search}?q=${encodeURIComponent(query)}`,
+  );
 }

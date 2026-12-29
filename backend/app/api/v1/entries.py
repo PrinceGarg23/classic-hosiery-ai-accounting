@@ -85,7 +85,15 @@ def record_payment(
     service: EntryService = Depends(get_entry_service),
 ) -> EntryRead:
     """Record a payment against a bill."""
-    return service.record_payment(entry_id, payload.amount, actor=user)  # type: ignore[return-value]
+    return service.record_payment(  # type: ignore[return-value]
+        entry_id,
+        payload.amount,
+        actor=user,
+        mode=payload.mode,
+        payment_date=payload.payment_date,
+        reference=payload.reference,
+        notes=payload.notes,
+    )
 
 
 @router.get("/{entry_id}/invoice.pdf")

@@ -13,7 +13,7 @@ from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
-from app.core.constants import EntryType, PartyType, UserRole
+from app.core.constants import EntryType, ExpenseCategory, PartyType, PaymentMode, UserRole
 from app.core.database import SessionLocal, init_db
 from app.core.logging import configure_logging
 from app.models.user import User
@@ -22,10 +22,12 @@ from app.repositories.party_repository import PartyRepository
 from app.repositories.user_repository import UserRepository
 from app.schemas.auth import UserCreate
 from app.schemas.entry import EntryCreate, EntryLineCreate
+from app.schemas.expense import ExpenseCreate
 from app.schemas.item import ItemCreate
 from app.schemas.party import PartyCreate
 from app.services.auth_service import AuthService
 from app.services.entry_service import EntryService
+from app.services.expense_service import ExpenseService
 from app.services.item_service import ItemService
 from app.services.party_service import PartyService
 
@@ -166,6 +168,8 @@ def seed_demo_data(db: Session, actor: User | None = None) -> dict[str, int]:
                 entry_date=today - timedelta(days=2),
                 invoice_number="DEMO-INV-002",
                 amount_paid=Decimal("5000.00"),
+                payment_mode=PaymentMode.UPI,
+                payment_reference="DEMO-UPI-001",
                 lines=[
                     EntryLineCreate(item_id=items[1].id, quantity=100, unit_price=Decimal("120.00"))
                 ],
@@ -196,6 +200,41 @@ def seed_demo_data(db: Session, actor: User | None = None) -> dict[str, int]:
                 created += 1
             except Exception as exc:  # re-run safety: skip bills that fail
                 logger.info("Skipping demo bill %s: %s", bill.invoice_number, exc)
+        # Demo operating expenses (skip if any already exist: re-run safety).
+        from sqlalchemy import select as _select
+
+        from app.models.expense import Expense
+
+        if db.scalar(_select(Expense.id).limit(1)) is None:
+            expense_service = ExpenseService(db)
+            for payload in [
+                ExpenseCreate(
+                    category=ExpenseCategory.RENT,
+                    expense_date=today.replace(day=1),
+                    amount=Decimal("15000.00"),
+                    payment_mode=PaymentMode.BANK_TRANSFER,
+                    vendor_name="Demo Landlord",
+                    notes="Monthly shop rent (demo)",
+                ),
+                ExpenseCreate(
+                    category=ExpenseCategory.TRANSPORT,
+                    expense_date=today - timedelta(days=1),
+                    amount=Decimal("850.00"),
+                    payment_mode=PaymentMode.CASH,
+                    vendor_name="Demo Transport Co",
+                    notes="Goods delivery (demo)",
+                ),
+                ExpenseCreate(
+                    category=ExpenseCategory.PACKING,
+                    expense_date=today - timedelta(days=3),
+                    amount=Decimal("1200.00"),
+                    payment_mode=PaymentMode.UPI,
+                    vendor_name="Demo Packing Supplier",
+                    notes="Cartons and poly bags (demo)",
+                ),
+            ]:
+                expense_service.create_expense(payload, actor=actor)
+
         logger.info(
             "Seed complete: %d parties, %d items, %d demo bills created.",
             len(parties),

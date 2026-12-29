@@ -28,5 +28,7 @@ class DashboardSummary(BaseModel):
     sales_this_month: Decimal
     sales_in_range: Decimal = Decimal("0.00")
     purchases_in_range: Decimal = Decimal("0.00")
+    expenses_in_range: Decimal = Decimal("0.00")
+    expenses_this_month: Decimal = Decimal("0.00")
     low_stock_count: int
     low_stock_items: list[LowStockAlert] = []

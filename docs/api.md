@@ -164,3 +164,26 @@ All require auth. Money values are decimal strings.
   `low_stock_items` alerts.
 - `GET /api/v1/entries/{id}/share` — WhatsApp (wa.me) share link +
   invoice summary message.
+
+## Accounts complete
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| POST/GET | `/expenses` | Create/list expenses; filters `category`, `date_from`, `date_to`, `search` |
+| GET | `/expenses/summary?year=&month=` | Monthly total + category breakup |
+| PATCH/DELETE | `/expenses/{id}` | Edit/delete an expense |
+| GET | `/payments` | Payments ledger; filters `party_id`, `direction` (receipt/payment), `mode`, `date_from`, `date_to`; returns totals |
+| GET | `/reports/gstr1?year=&month=` | GSTR-1 style outward register + HSN summary |
+| GET | `/reports/gstr1.csv` | GSTR-1 CSV download |
+| GET | `/reports/gstr3b?year=&month=` | GSTR-3B style summary, net payable by head |
+| GET | `/reports/gstr3b.csv` | GSTR-3B CSV download |
+| GET | `/reports/profit?year=&month=` | Sales − COGS − expenses estimate with margins |
+| GET | `/reports/party-statement/{party_id}` | Statement rows with running balance |
+| GET | `/reports/party-statement/{party_id}/statement.pdf` | Statement PDF |
+| GET | `/reports/party-statement/{party_id}/reminder` | WhatsApp outstanding reminder link |
+| GET | `/search?q=` | Global search: parties, products, invoices, expenses |
+
+Recording a payment (`POST /entries/{id}/payments`) accepts `amount`,
+`mode`, `payment_date`, `reference` and `notes`; creating a bill with
+`amount_paid > 0` also writes the first ledger row (`payment_mode`,
+`payment_date`, `payment_reference`).
