@@ -125,3 +125,24 @@ All require auth. Money values are decimal strings.
 | GET | `/reports/gst-summary?year=&month=` | Monthly output tax (sales) vs input credit (purchases), net payable. Defaults to current month. |
 | GET | `/reports/party-ledger?entry_type=sale&as_of=` | Per-party outstanding balance with ageing buckets (0-30 / 31-60 / 61-90 / 90+ days). `entry_type=purchase` for supplier dues. |
 | GET | `/reports/sales-by-item?start_date=&end_date=` | Item-wise quantity + taxable revenue, best sellers first. Defaults to current month. |
+
+## Production hardening & data exchange
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/ready` | Readiness probe (database check), 503 when unavailable |
+| GET | `/api/v1/data/export/parties.csv` | Parties CSV download (auth) |
+| GET | `/api/v1/data/export/items.csv` | Products CSV download (auth) |
+| GET | `/api/v1/data/export/entries.csv` | Invoices CSV, line-level (auth) |
+| POST | `/api/v1/data/import/parties` | Import parties CSV body (admin; duplicates skipped) |
+| POST | `/api/v1/data/import/items` | Import products CSV body (admin; duplicate SKUs skipped) |
+| POST | `/api/v1/data/import/entries` | Import invoices CSV body (admin; grouped by invoice) |
+
+- Security headers and `X-Request-ID` on every response; login is
+  rate-limited per IP (`LOGIN_RATE_LIMIT_ATTEMPTS` / window env vars).
+- `GET /api/v1/entries` filters: `search`, `entry_type`, `status`
+  (`paid`/`partial`/`unpaid`), `date_from`, `date_to`, `party_id`.
+- `GET /api/v1/dashboard/summary?date_from=&date_to=` adds
+  `sales_in_range` and `purchases_in_range`.
+- CSV import order: parties → products → invoices. Import returns
+  `{created, skipped, errors[]}`; valid rows import even if others fail.

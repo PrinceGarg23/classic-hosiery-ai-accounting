@@ -103,10 +103,16 @@ class EntryService:
         return entry
 
     def list_entries(
-        self, entry_type: EntryType | None, skip: int, limit: int
-    ) -> list[LedgerEntry]:
-        """List bills, newest first."""
-        return self.entries.list_entries(entry_type, skip, limit)
+        self, entry_type: EntryType | None, skip: int, limit: int, **filters
+    ) -> list[LedgerEntry]:  # noqa: ANN003
+        """List bills, newest first, with optional search/filters."""
+        if (
+            filters.get("date_from")
+            and filters.get("date_to")
+            and filters["date_to"] < filters["date_from"]
+        ):
+            raise ValidationError("date_to must be on or after date_from")
+        return self.entries.list_entries(entry_type, skip, limit, **filters)
 
     def update_entry(self, entry_id: int, payload: EntryUpdate) -> LedgerEntry:
         """Edit invoice number / notes only (see EntryUpdate)."""

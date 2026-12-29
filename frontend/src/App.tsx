@@ -4,8 +4,11 @@ import { AuthProvider, useAuth } from "./auth/AuthContext";
 import { AppNav, type AppView } from "./components/AppNav";
 import { EntryForm } from "./components/EntryForm";
 import { RecentEntries } from "./components/RecentEntries";
+import { DataExchange } from "./components/DataExchange";
 import { ReportsSection } from "./components/ReportsSection";
-import { APP_NAME, APP_TAGLINE, AuthLabels, Labels } from "./constants";
+import { SkeletonCards } from "./components/Skeleton";
+import { ToastProvider } from "./components/Toast";
+import { A11yLabels, APP_NAME, APP_TAGLINE, AuthLabels } from "./constants";
 import { DashboardPage } from "./pages/DashboardPage";
 import { LoginPage } from "./pages/LoginPage";
 import { ItemsPage, PartiesPage } from "./pages/MastersPage";
@@ -13,10 +16,11 @@ import { ItemsPage, PartiesPage } from "./pages/MastersPage";
 function Shell() {
   const { user, loading, logout } = useAuth();
   const [view, setView] = useState<AppView>("home");
-  if (loading) return <p style={{ padding: "var(--space-xl)" }}>{Labels.loading}</p>;
+  if (loading) return <main className="app-main"><SkeletonCards count={6} /></main>;
   if (!user) return <LoginPage />;
   return (
     <div>
+      <a className="skip-link" href="#main-content">{A11yLabels.skipToContent}</a>
       <header className="app-header">
         <div className="app-header-inner">
           <span className="brand">
@@ -37,16 +41,22 @@ function Shell() {
           <AppNav view={view} onChange={setView} />
         </div>
       </header>
-      <main className="app-main">
+      <main className="app-main" id="main-content" tabIndex={-1}>
         {view === "home" && <><DashboardPage /><EntryForm /></>}
         {view === "bills" && <RecentEntries />}
         {view === "parties" && <PartiesPage />}
         {view === "items" && <ItemsPage />}
-        {view === "reports" && <ReportsSection />}
+        {view === "reports" && <><ReportsSection /><DataExchange /></>}
       </main>
     </div>
   );
 }
 export default function App() {
-  return <AuthProvider><Shell /></AuthProvider>;
+  return (
+    <AuthProvider>
+      <ToastProvider>
+        <Shell />
+      </ToastProvider>
+    </AuthProvider>
+  );
 }

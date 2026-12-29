@@ -14,6 +14,8 @@ from app.core.constants import (
     DEFAULT_BUSINESS_STATE_CODE,
     DEFAULT_LLM_BASE_URL,
     DEFAULT_LLM_MODEL,
+    DEFAULT_LOGIN_RATE_LIMIT_ATTEMPTS,
+    DEFAULT_LOGIN_RATE_LIMIT_WINDOW_SECONDS,
     DEMO_BUSINESS_ADDRESS,
     DEMO_BUSINESS_GSTIN,
     JWT_ALGORITHM,
@@ -54,6 +56,15 @@ class Settings(BaseSettings):
 
     # Comma-separated allowed frontend origins.
     cors_origins: str = "http://localhost:5173"
+
+    # Login abuse protection (per client IP, in-memory sliding window).
+    login_rate_limit_attempts: int = DEFAULT_LOGIN_RATE_LIMIT_ATTEMPTS
+    login_rate_limit_window_seconds: int = DEFAULT_LOGIN_RATE_LIMIT_WINDOW_SECONDS
+
+    @property
+    def is_production(self) -> bool:
+        """True when running with APP_ENV=production."""
+        return self.app_env.strip().lower() == "production"
 
     @property
     def cors_origin_list(self) -> list[str]:

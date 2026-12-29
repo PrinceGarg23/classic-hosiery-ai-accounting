@@ -1,5 +1,5 @@
 /** Mobile bottom navigation + desktop top navigation. */
-import { NavLabels } from "../constants";
+import { A11yLabels, NavLabels } from "../constants";
 import { Icon, type IconName } from "./Icon";
 export type AppView = "home" | "bills" | "parties" | "items" | "reports";
 const VIEWS: { view: AppView; label: string; icon: IconName }[] = [
@@ -12,12 +12,12 @@ const VIEWS: { view: AppView; label: string; icon: IconName }[] = [
 export function AppNav({ view, onChange }: { view: AppView; onChange: (v: AppView) => void }) {
   return (
     <>
-      <nav className="top-nav" aria-label="Main">
+      <nav className="top-nav" aria-label={A11yLabels.mainNavigation}>
         {VIEWS.map(({ view: v, label }) => (
           <button key={v} aria-current={view === v ? "page" : undefined} onClick={() => onChange(v)}>{label}</button>
         ))}
       </nav>
-      <nav className="bottom-nav" aria-label="Main">
+      <nav className="bottom-nav" aria-label={A11yLabels.mainNavigation}>
         {VIEWS.map(({ view: v, label, icon }) => (
           <button key={v} aria-current={view === v ? "page" : undefined} onClick={() => onChange(v)}>
             <span className="nav-icon" aria-hidden><Icon name={icon} size={21} /></span>{label}

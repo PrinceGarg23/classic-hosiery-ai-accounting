@@ -5,7 +5,9 @@ import {
   recordPayment, updateEntry,
 } from "../api/client";
 import type { Entry, Party } from "../api/types";
-import { ActionLabels, AuthLabels, FormLabels, Labels } from "../constants";
+import { ActionLabels, AuthLabels, FilterLabels, FormLabels, Labels } from "../constants";
+import { SkeletonList } from "./Skeleton";
+import { useToast } from "./Toast";
 import { formatInr } from "../utils/format";
 import {
   dangerButtonStyle, errorStyle, formGridStyle, headingStyle, inputStyle, labelStyle,
@@ -13,7 +15,14 @@ import {
 } from "./formStyles";
 
 export function RecentEntries() {
+  const toast = useToast();
   const [entries, setEntries] = useState<Entry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [entryType, setEntryType] = useState("");
+  const [status, setStatus] = useState("");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
   const [parties, setParties] = useState<Record<number, string>>({});
   const [openId, setOpenId] = useState<number | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -24,16 +33,39 @@ export function RecentEntries() {
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(() => {
-    fetchEntries().then(setEntries).catch(() => setEntries([]));
+    setLoading(true);
+    fetchEntries({
+      search: search || undefined,
+      entryType: entryType || undefined,
+      status: status || undefined,
+      dateFrom: dateFrom || undefined,
+      dateTo: dateTo || undefined,
+    })
+      .then(setEntries)
+      .catch(() => setEntries([]))
+      .finally(() => setLoading(false));
     fetchParties().then((ps: Party[]) =>
       setParties(Object.fromEntries(ps.map((p) => [p.id, p.name])))).catch(() => {});
-  }, []);
-  useEffect(load, [load]);
+  }, [search, entryType, status, dateFrom, dateTo]);
+  useEffect(() => {
+    const timer = window.setTimeout(load, search ? 300 : 0);
+    return () => window.clearTimeout(timer);
+  }, [load, search]);
 
   async function act(action: () => Promise<unknown>): Promise<boolean> {
     setMessage(null); setError(null);
-    try { await action(); setMessage(FormLabels.saved); load(); return true; }
-    catch (err) { setError(err instanceof Error ? err.message : Labels.saveFailed); return false; }
+    try {
+      await action();
+      setMessage(FormLabels.saved);
+      toast.success(FormLabels.saved);
+      load();
+      return true;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : Labels.saveFailed;
+      setError(message);
+      toast.error(message);
+      return false;
+    }
   }
 
   return (
@@ -41,7 +73,37 @@ export function RecentEntries() {
       <h2 style={headingStyle}>{AuthLabels.recentEntries}</h2>
       {message && <p style={successStyle} role="status">{message}</p>}
       {error && <p style={errorStyle} role="alert">{error}</p>}
-      {entries.length === 0 && (
+      <div className="filter-bar" role="search" aria-label={FilterLabels.searchInvoices}>
+        <input style={inputStyle} type="search" placeholder={FilterLabels.searchInvoices}
+          aria-label={FilterLabels.searchInvoices} value={search}
+          onChange={(e) => setSearch(e.target.value)} />
+        <div className="filter-row">
+          <select style={inputStyle} aria-label={FormLabels.entryType} value={entryType}
+            onChange={(e) => setEntryType(e.target.value)}>
+            <option value="">{FilterLabels.allTypes}</option>
+            <option value="sale">{FilterLabels.sale}</option>
+            <option value="purchase">{FilterLabels.purchase}</option>
+          </select>
+          <select style={inputStyle} aria-label={FilterLabels.allStatuses} value={status}
+            onChange={(e) => setStatus(e.target.value)}>
+            <option value="">{FilterLabels.allStatuses}</option>
+            <option value="paid">{FilterLabels.paid}</option>
+            <option value="partial">{FilterLabels.partial}</option>
+            <option value="unpaid">{FilterLabels.unpaid}</option>
+          </select>
+          <input style={inputStyle} type="date" aria-label={FilterLabels.from} value={dateFrom}
+            onChange={(e) => setDateFrom(e.target.value)} />
+          <input style={inputStyle} type="date" aria-label={FilterLabels.to} value={dateTo}
+            onChange={(e) => setDateTo(e.target.value)} />
+          {(search || entryType || status || dateFrom || dateTo) && (
+            <button type="button" style={secondaryButtonStyle} onClick={() => {
+              setSearch(""); setEntryType(""); setStatus(""); setDateFrom(""); setDateTo("");
+            }}>{FilterLabels.clear}</button>
+          )}
+        </div>
+      </div>
+      {loading && <SkeletonList />}
+      {!loading && entries.length === 0 && (
         <div className="empty-state"><span className="empty-icon">🧾</span>{AuthLabels.noEntries}</div>
       )}
       <div className="card-list">

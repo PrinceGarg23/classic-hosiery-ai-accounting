@@ -27,3 +27,15 @@ class ValidationError(DomainError):
     """Request is well-formed but violates a business rule."""
 
     status_code = 422
+
+
+class RateLimitError(DomainError):
+    """Too many requests in the configured window."""
+
+    status_code = 429
+
+
+class ServiceUnavailableError(DomainError):
+    """A required dependency (database) is unavailable."""
+
+    status_code = 503

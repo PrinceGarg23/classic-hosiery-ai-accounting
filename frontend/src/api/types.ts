@@ -10,6 +10,8 @@ export interface DashboardSummary {
   payables: string;
   sales_today: string;
   sales_this_month: string;
+  sales_in_range: string;
+  purchases_in_range: string;
   low_stock_count: number;
 }
 
@@ -80,6 +82,22 @@ export interface Item {
   purchase_price: string;
   sale_price: string;
   hsn_code: string; gst_rate: string; unit: string;
+}
+
+export interface ImportResult {
+  created: number;
+  skipped: number;
+  errors: string[];
+}
+
+export type DataKind = "parties" | "items" | "entries";
+
+export interface EntryFilters {
+  search?: string;
+  entryType?: string;
+  status?: string;
+  dateFrom?: string;
+  dateTo?: string;
 }
 
 export interface GstSummaryRow {

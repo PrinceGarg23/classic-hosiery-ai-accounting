@@ -173,3 +173,15 @@ _Screenshots: dashboard, entry form, and reports._
   confirmation. Bill amounts stay immutable; deleting a bill reverses
   its stock movement.
 - `VITE_API_BASE_URL` deploy wiring (see `docs/deployment.md`).
+
+## Ship-ready
+
+- Production hardening: security headers, request IDs, login rate
+  limiting, restricted CORS, clean error responses, liveness (`/health`)
+  and readiness (`/ready`) probes, API docs disabled in production.
+- CSV export/import for parties, products and invoices (admin import,
+  duplicates skipped, per-row error report) — also the backup path.
+- Multi-line invoice entry, dashboard date-range filters, invoice
+  search/filter, toast notifications, loading skeletons, accessibility
+  pass (skip link, aria labels/live regions, focus states).
+- Launch steps: [`docs/ship-checklist.md`](docs/ship-checklist.md).

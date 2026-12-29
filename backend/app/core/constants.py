@@ -110,3 +110,59 @@ AGEING_BUCKETS: list[tuple[str, int | None]] = [
     ("61-90 days", 90),
     ("90+ days", None),
 ]
+
+# --- Production hardening ----------------------------------------------------
+READINESS_PATH = "/ready"
+REQUEST_ID_HEADER = "X-Request-ID"
+LOGIN_PATH_SUFFIX = "/auth/login"
+DEFAULT_LOGIN_RATE_LIMIT_ATTEMPTS = 10
+DEFAULT_LOGIN_RATE_LIMIT_WINDOW_SECONDS = 300
+SECURITY_HEADERS: dict[str, str] = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+    "Cross-Origin-Opener-Policy": "same-origin",
+}
+HSTS_HEADER_VALUE = "max-age=31536000; includeSubDomains"
+CORS_ALLOW_METHODS = ["GET", "POST", "PATCH", "DELETE", "OPTIONS"]
+CORS_ALLOW_HEADERS = ["Authorization", "Content-Type", REQUEST_ID_HEADER]
+APP_VERSION = "0.2.0"
+
+# --- CSV data exchange -------------------------------------------------------
+CSV_MEDIA_TYPE = "text/csv; charset=utf-8"
+MAX_CSV_IMPORT_BYTES = 2 * 1024 * 1024
+MAX_CSV_IMPORT_ROWS = 5000
+PARTY_CSV_FIELDS = [
+    "name",
+    "party_type",
+    "gstin",
+    "phone",
+    "city",
+    "state_code",
+    "address",
+    "opening_balance",
+]
+ITEM_CSV_FIELDS = [
+    "sku",
+    "name",
+    "category",
+    "hsn_code",
+    "gst_rate",
+    "unit",
+    "purchase_price",
+    "sale_price",
+    "stock_quantity",
+]
+ENTRY_CSV_FIELDS = [
+    "entry_type",
+    "entry_date",
+    "invoice_number",
+    "party_name",
+    "party_gstin",
+    "item_sku",
+    "quantity",
+    "unit_price",
+    "amount_paid",
+    "notes",
+]

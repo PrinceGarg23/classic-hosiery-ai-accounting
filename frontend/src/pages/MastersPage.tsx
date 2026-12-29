@@ -11,14 +11,27 @@ import {
   primaryButtonStyle, secondaryButtonStyle, sectionStyle, successStyle,
 } from "../components/formStyles";
 import { ItemForm, PartyForm } from "../components/MasterForms";
+import { SkeletonList } from "../components/Skeleton";
+import { useToast } from "../components/Toast";
 
 function useMessage() {
+  const toast = useToast();
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   async function act(action: () => Promise<unknown>, reload: () => void): Promise<boolean> {
     setMessage(null); setError(null);
-    try { await action(); setMessage(FormLabels.saved); reload(); return true; }
-    catch (err) { setError(err instanceof Error ? err.message : Labels.saveFailed); return false; }
+    try {
+      await action();
+      setMessage(FormLabels.saved);
+      toast.success(FormLabels.saved);
+      reload();
+      return true;
+    } catch (err) {
+      const text = err instanceof Error ? err.message : Labels.saveFailed;
+      setError(text);
+      toast.error(text);
+      return false;
+    }
   }
   return { message, error, act, setError };
 }
@@ -31,7 +44,10 @@ export function PartiesPage() {
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<Party | null>(null);
   const { message, error, act, setError } = useMessage();
-  const load = useCallback(() => { fetchParties().then(setRows).catch(() => setRows([])); }, []);
+  const [loading, setLoading] = useState(true);
+  const load = useCallback(() => {
+    fetchParties().then(setRows).catch(() => setRows([])).finally(() => setLoading(false));
+  }, []);
   useEffect(load, [load]);
   const visible = rows.filter((p) =>
     `${p.name} ${p.city ?? ""} ${p.phone ?? ""}`.toLowerCase().includes(query.toLowerCase()));
@@ -57,7 +73,8 @@ export function PartiesPage() {
         {error && <p style={errorStyle} role="alert">{error}</p>}
         <input style={inputStyle} placeholder={ActionLabels.search} value={query}
           aria-label={ActionLabels.search} onChange={(e) => setQuery(e.target.value)} />
-        {visible.length === 0 && (
+        {loading && <SkeletonList />}
+        {!loading && visible.length === 0 && (
           <div className="empty-state" style={{ marginTop: "var(--space-md)" }}>
             <span className="empty-icon">👥</span>{ActionLabels.noResults}
           </div>
@@ -121,7 +138,10 @@ export function ItemsPage() {
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<Item | null>(null);
   const { message, error, act, setError } = useMessage();
-  const load = useCallback(() => { fetchItems().then(setRows).catch(() => setRows([])); }, []);
+  const [loading, setLoading] = useState(true);
+  const load = useCallback(() => {
+    fetchItems().then(setRows).catch(() => setRows([])).finally(() => setLoading(false));
+  }, []);
   useEffect(load, [load]);
   const visible = rows.filter((i) =>
     `${i.name} ${i.sku} ${i.category}`.toLowerCase().includes(query.toLowerCase()));
@@ -152,7 +172,8 @@ export function ItemsPage() {
         {error && <p style={errorStyle} role="alert">{error}</p>}
         <input style={inputStyle} placeholder={ActionLabels.search} value={query}
           aria-label={ActionLabels.search} onChange={(e) => setQuery(e.target.value)} />
-        {visible.length === 0 && (
+        {loading && <SkeletonList />}
+        {!loading && visible.length === 0 && (
           <div className="empty-state" style={{ marginTop: "var(--space-md)" }}>
             <span className="empty-icon">🧦</span>{ActionLabels.noResults}
           </div>
