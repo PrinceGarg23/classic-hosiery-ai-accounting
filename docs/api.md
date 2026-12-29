@@ -85,13 +85,13 @@ rejected with 409 and nothing is written.
 | POST   | `/api/v1/assistant/query`  | Natural-language question → answer |
 
 ```json
-{"question": "is mahine sabse zyada kya bika?"}
+{"question": "What sold the most this month?"}
 ```
 
 ```json
 {
   "intent": "top_selling_item",
-  "answer": "Sabse zyada bika: Cotton Ankle Socks (Pack of 10) — 320 pair, ₹14,400.00 ki sale.",
+  "answer": "Best-selling item this month: Cotton Ankle Socks (Pack of 10) — 320 pair, ₹14,400.00 in sales.",
   "data": {"item_id": 1, "item_name": "...", "quantity_sold": 320, "revenue": "14400.00"}
 }
 ```

@@ -11,7 +11,7 @@ class DashboardSummary(BaseModel):
     total_parties: int
     total_items: int
     stock_value: Decimal
-    receivables: Decimal  # udhaar customers owe us
+    receivables: Decimal  # receivables owed by customers
     payables: Decimal  # what we owe suppliers
     sales_today: Decimal
     sales_this_month: Decimal

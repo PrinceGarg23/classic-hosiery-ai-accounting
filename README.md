@@ -2,8 +2,8 @@
 
 A full-stack accounting assistant for a wholesale hosiery business — parties,
 items, GST billing entries and stock, with a natural-language layer so the
-owner can ask *"is mahine sabse zyada kya bika?"* ("what sold the most this
-month?") and get an answer computed from structured data.
+owner can ask *"What sold the most this month?"* and get an answer
+computed from structured data.
 
 > **Demo data only.** The seed data in this repository is fictional.
 > No real business data, customer details or secrets are included.
@@ -102,7 +102,7 @@ the seed creates demo users (fictional, local only):
 
 - `GET /api/v1/dashboard/summary` — stock value, dues, today's sales
 - `POST /api/v1/assistant/query` with
-  `{"question": "is mahine sabse zyada kya bika?"}`
+  `{"question": "What sold the most this month?"}`
 - `GET /api/v1/entries/{id}/invoice.pdf` — GST tax invoice download
 
 Schema changes go through Alembic: `alembic upgrade head`
@@ -140,7 +140,7 @@ as **IGST**. Party GSTINs are format-validated on creation.
 - [x] Phase 2 — JWT auth with admin/staff/accountant roles, Alembic migrations
 - [x] Phase 2 — GST invoice PDF download, login-protected React dashboard
 - [x] Phase 2 — LLM-ready assistant provider (env key, rule-based fallback)
-- [x] Phase 3 — Reports: monthly GST summary, udhaar ageing, sales by item
+- [x] Phase 3 — Reports: monthly GST summary, receivables ageing, sales by item
 - [x] Phase 3 — Frontend entry/party/item creation forms (purchase-import flow)
 - [x] Phase 3 — Deploy config (Render blueprint + Vercel) and GitHub Actions CI
 - [ ] Phase 2 — Deployed public demo with dummy data (config ready, deploy pending)
@@ -151,13 +151,11 @@ See [`docs/roadmap.md`](docs/roadmap.md) for detail.
 
 ## Screenshots
 
-<!-- TODO(Prince): dashboard + reports screenshots yahan add karne hain.
-     Demo data ke saath local run karke screenshot lo, docs/screenshots/ me
-     rakho aur neeche wali lines uncomment karo. -->
+<!-- Add dashboard and reports screenshots under docs/screenshots/. -->
 <!-- ![Dashboard](docs/screenshots/dashboard.png) -->
 <!-- ![Reports](docs/screenshots/reports.png) -->
 
-_Screenshots coming soon — dashboard, entry form aur reports section._
+_Screenshots: dashboard, entry form, and reports._
 
 ## Status
 

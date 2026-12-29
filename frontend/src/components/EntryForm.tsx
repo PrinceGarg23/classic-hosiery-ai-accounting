@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { createEntry, fetchItems, fetchParties } from "../api/client";
 import type { Item, Party } from "../api/types";
-import { EntryTypes, FormLabels } from "../constants";
+import { EntryTypes, FormLabels, Labels } from "../constants";
 import {
   errorStyle,
   formGridStyle,
@@ -36,6 +36,9 @@ export function EntryForm({ onSaved }: { onSaved?: () => void }) {
     event.preventDefault();
     setMessage(null);
     setError(null);
+    if (!partyId || !itemId) { setError(Labels.requiredField); return; }
+    if (!quantity || Number(quantity) < 1) { setError(`${FormLabels.quantity}: ${Labels.invalidAmount}`); return; }
+    if (unitPrice === "" || Number(unitPrice) < 0) { setError(`${FormLabels.unitPrice}: ${Labels.invalidAmount}`); return; }
     try {
       await createEntry({
         entry_type: entryType,
@@ -54,13 +57,14 @@ export function EntryForm({ onSaved }: { onSaved?: () => void }) {
       setMessage(FormLabels.saved);
       onSaved?.();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Save failed");
+      setError(err instanceof Error ? err.message : Labels.saveFailed);
     }
   }
 
   return (
     <section style={sectionStyle}>
       <h2 style={headingStyle}>{FormLabels.newEntry}</h2>
+      <p className="hint">{FormLabels.newEntryHint}</p>
       <form onSubmit={submit} style={formGridStyle}>
         <label style={labelStyle}>
           {FormLabels.entryType}
@@ -81,7 +85,7 @@ export function EntryForm({ onSaved }: { onSaved?: () => void }) {
             value={partyId}
             onChange={(e) => setPartyId(e.target.value)}
           >
-            <option value="">—</option>
+            <option value="">{FormLabels.selectParty}</option>
             {parties.map((party) => (
               <option key={party.id} value={party.id}>
                 {party.name}
@@ -97,7 +101,7 @@ export function EntryForm({ onSaved }: { onSaved?: () => void }) {
             value={itemId}
             onChange={(e) => setItemId(e.target.value)}
           >
-            <option value="">—</option>
+            <option value="">{FormLabels.selectItem}</option>
             {items.map((item) => (
               <option key={item.id} value={item.id}>
                 {item.name} ({item.sku})
@@ -151,8 +155,8 @@ export function EntryForm({ onSaved }: { onSaved?: () => void }) {
           {FormLabels.save}
         </button>
       </form>
-      {message && <p style={successStyle}>{message}</p>}
-      {error && <p style={errorStyle}>{error}</p>}
+      {message && <p style={successStyle} role="status">{message}</p>}
+      {error && <p style={errorStyle} role="alert">{error}</p>}
     </section>
   );
 }

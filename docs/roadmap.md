@@ -17,7 +17,7 @@ Built one focused hour a day. Each phase ships something usable.
 
 - [x] LLM-ready provider abstraction (env-key based, rule-based fallback;
       answers grounded in structured queries, Hinglish supported)
-- [x] React dashboard wired to the API: stock, udhaar, daily sales
+- [x] React dashboard wired to the API: stock, receivables, daily sales
 - [x] Login page + protected routes + invoice download in the UI
 - [x] GST invoice PDF generation from a ledger entry
 - [ ] Deployed public demo with dummy data (Render/Railway free tier)
@@ -26,13 +26,13 @@ Built one focused hour a day. Each phase ships something usable.
 ## Phase 3 — Reports, forms, deploy-readiness
 
 - [x] Reports API: monthly GST summary (output vs input), party ledger /
-      udhaar ageing buckets, item-wise sales for a period
+      receivables ageing buckets, item-wise sales for a period
 - [x] Frontend forms: sale + purchase/import entry, new party, new item
 - [x] Reports section in the dashboard UI
 - [x] Deploy config only: `render.yaml` (API + PostgreSQL, `/health` check),
       `frontend/vercel.json`, env checklist in `docs/deployment.md`
 - [x] GitHub Actions CI: backend pytest + ruff, frontend build
-- [ ] Actual deploy (Prince ke approval par) + public demo link
+- [ ] Production deployment and public demo link
 
 ## Phase 4 — Automation
 

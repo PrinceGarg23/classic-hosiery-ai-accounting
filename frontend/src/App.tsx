@@ -19,14 +19,17 @@ function Shell() {
     <div>
       <header className="app-header">
         <div className="app-header-inner">
-          <span>
-            <span style={{ fontSize: "1.25rem", fontWeight: 700 }}>{APP_NAME}</span>{" "}
-            <span style={{ color: "var(--color-orange)", fontWeight: 600 }}>{APP_TAGLINE}</span>
+          <span className="brand">
+            <span className="brand-mark" aria-hidden>CH</span>
+            <span>
+              <span className="brand-name">{APP_NAME}</span>
+              <br /><span className="brand-tag">{APP_TAGLINE}</span>
+            </span>
           </span>
-          <span style={{ display: "flex", alignItems: "center", gap: "var(--space-sm)", flexWrap: "wrap" }}>
+          <span className="user-chip">
             {user.full_name} ({user.role})
             <button onClick={logout} style={{
-              background: "var(--color-orange)", color: "var(--color-navy)", border: "none",
+              background: "var(--gradient-gold)", color: "var(--color-navy-deep)", border: "none",
               borderRadius: "var(--radius-sm)", padding: "var(--space-sm) var(--space-md)",
               cursor: "pointer", fontWeight: 600,
             }}>{AuthLabels.logout}</button>

@@ -78,13 +78,13 @@ class ReportService:
             total_amount=to_money(Decimal(row[5] or 0)),
         )
 
-    # --- Party ledger / udhaar ageing --------------------------------------
+    # --- Party ledger / receivables ageing --------------------------------------
     def party_ledger(
         self, entry_type: EntryType = EntryType.SALE, as_of: date | None = None
     ) -> PartyLedgerReport:
         """Per-party outstanding balance split into ageing buckets.
 
-        Sale = udhaar customers owe us; purchase = what we owe suppliers.
+        Sale = receivables owed by customers; purchase = what we owe suppliers.
         Only parties with a positive balance are listed, largest first.
         """
         reference = as_of or date.today()

@@ -1,11 +1,6 @@
 /**
  * Centralised frontend constants — no magic strings/numbers in components.
- * API paths mirror the backend routes under /api/v1.
- */
-/**
- * API base: local dev uses the Vite proxy (relative /api/v1).
- * Deployed builds set VITE_API_BASE_URL to the backend origin
- * (e.g. https://api.example.com) — see frontend/.env.example.
+ * All user-facing copy is professional English.
  */
 const envBase = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, "");
 export const API_BASE = envBase ? `${envBase}/api/v1` : "/api/v1";
@@ -27,96 +22,118 @@ export const ApiPaths = {
 
 export const APP_NAME = "Classic Hosiery";
 export const APP_TAGLINE = "AI Accounting Assistant";
-
-/** Matches backend DEFAULT_LOW_STOCK_THRESHOLD. */
 export const LOW_STOCK_THRESHOLD = 50;
-
 export const AssistantPlaceholder =
-  "Poochho kuch bhi — jaise: is mahine sabse zyada kya bika?";
+  "Ask about sales, receivables, or low stock — e.g. What sold the most this month?";
 
 export const Labels = {
-  stockValue: "Stock Value",
-  receivables: "Udhaar (Receivables)",
+  dashboard: "Dashboard",
+  dashboardSubtitle: "Business performance at a glance",
+  stockValue: "Inventory Value",
+  receivables: "Receivables",
   payables: "Payables",
-  salesToday: "Aaj ki Sale",
-  salesThisMonth: "Is Mahine ki Sale",
-  lowStock: "Low Stock Items",
-  askAssistant: "Assistant se poochho",
-  ask: "Poochho",
-  loading: "Load ho raha hai…",
+  salesToday: "Sales Today",
+  salesThisMonth: "Sales This Month",
+  lowStock: "Low-Stock Items",
+  askAssistant: "Business Assistant",
+  assistantHint: "Answers are computed from your ledger data.",
+  ask: "Ask",
+  loading: "Loading…",
   backendOffline:
-    "Backend se connect nahi ho paya. Kya API chal rahi hai (uvicorn app.main:app)?",
+    "Unable to connect to the server. Please check that the API is running and try again.",
+  salesTrend: "Sales Trend",
+  salesTrendHint: "Daily sales from recent invoices",
+  receivablesByParty: "Receivables by Party",
+  topProducts: "Top Products This Month",
+  noChartData: "No data available yet. Record your first sale to see insights here.",
+  requiredField: "This field is required.",
+  invalidAmount: "Enter a valid amount greater than zero.",
+  saveFailed: "Unable to save. Please review the details and try again.",
 } as const;
 
 export const invoicePdfPath = (entryId: number) =>
   `${ApiPaths.entries}/${entryId}/invoice.pdf`;
 
 export const NavLabels = {
-  home: "Home", bills: "Bills", parties: "Parties", items: "Items", reports: "Reports",
+  home: "Home", bills: "Invoices", parties: "Parties", items: "Products", reports: "Reports",
 } as const;
+
 export const ActionLabels = {
-  search: "Search karo…", edit: "Edit", delete: "Delete", cancel: "Cancel",
-  details: "Details", recordPayment: "Payment lo", paymentAmount: "Payment amount (₹)",
-  balanceDue: "Balance due", paid: "Paid", total: "Total", stock: "Stock",
-  confirmDelete: "Pakka delete karein? Ye wapas nahi aayega.",
-  noResults: "Kuch nahi mila.", notes: "Notes",
+  search: "Search…", edit: "Edit", delete: "Delete", cancel: "Cancel",
+  saveChanges: "Save Changes", details: "Details", hideDetails: "Hide Details",
+  recordPayment: "Record Payment", paymentAmount: "Payment amount (₹)",
+  balanceDue: "Balance Due", paid: "Paid", total: "Total", stock: "Stock",
+  confirmDelete: "Delete this record permanently? This action cannot be undone.",
+  noResults: "No results found.", notes: "Notes",
+  subtotal: "Subtotal", invoice: "Invoice",
 } as const;
+
 export const StorageKeys = { authToken: "ch_auth_token" } as const;
 
 export const AuthLabels = {
-  loginTitle: "Login karo",
-  email: "Email",
+  loginTitle: "Sign in to your account",
+  loginSubtitle: "GST billing, inventory, and receivables — in one place.",
+  email: "Email address",
   password: "Password",
-  login: "Login",
-  logout: "Logout",
-  loginFailed: "Email ya password galat hai.",
-  demoHint: "Demo: admin@demo.example.com / admin-demo-123",
-  recentEntries: "Recent Bills",
-  downloadInvoice: "Invoice PDF",
-  noEntries: "Abhi koi bill nahi hai.",
+  login: "Sign In",
+  signingIn: "Signing in…",
+  logout: "Sign Out",
+  loginFailed: "Invalid email or password. Please try again.",
+  demoHint: "Demo access: admin@demo.example.com / admin-demo-123",
+  recentEntries: "Invoices",
+  downloadInvoice: "Download Invoice PDF",
+  noEntries: "No invoices yet. Create your first sale or purchase entry from the dashboard.",
 } as const;
 
 export const FormLabels = {
-  newEntry: "Nayi Entry (Sale / Purchase-Import)",
-  newParty: "Nayi Party",
-  newItem: "Naya Item",
+  newEntry: "New Entry",
+  newEntryHint: "Record a sale or purchase. GST and stock update automatically.",
+  editEntry: "Edit Invoice",
+  newParty: "Add Party",
+  editParty: "Edit Party",
+  newItem: "Add Product",
+  editItem: "Edit Product",
   entryType: "Entry type",
   sale: "Sale",
   purchase: "Purchase / Import",
   party: "Party",
-  item: "Item",
+  item: "Product",
+  selectParty: "Select a party",
+  selectItem: "Select a product",
   quantity: "Quantity",
-  unitPrice: "Rate (per piece, GST extra)",
-  invoiceNumber: "Invoice / Bill number",
-  amountPaid: "Abhi paid amount",
-  save: "Save karo",
-  saved: "Save ho gaya ✓",
-  name: "Naam",
+  unitPrice: "Unit price (₹, excluding GST)",
+  invoiceNumber: "Invoice number",
+  amountPaid: "Amount paid (₹)",
+  save: "Save",
+  saved: "Saved successfully.",
+  name: "Name",
   partyType: "Party type",
   customer: "Customer",
   supplier: "Supplier",
-  both: "Dono",
+  both: "Customer & Supplier",
   gstin: "GSTIN (optional)",
   city: "City",
   stateCode: "State code (07 = Delhi)",
   phone: "Phone (optional)",
-  sku: "SKU code",
+  sku: "SKU",
   category: "Category",
   hsn: "HSN code",
-  gstRate: "GST rate %",
+  gstRate: "GST rate (%)",
   unit: "Unit",
-  purchasePrice: "Purchase rate",
-  salePrice: "Sale rate",
+  purchasePrice: "Purchase price (₹)",
+  salePrice: "Sale price (₹)",
   openingStock: "Opening stock",
   reports: "Reports",
-  gstSummary: "GST Summary (is mahine)",
-  outputTax: "Output tax (sale par)",
-  inputTax: "Input credit (purchase par)",
+  reportsHint: "GST, receivables ageing, and product performance.",
+  gstSummary: "GST Summary — This Month",
+  outputTax: "Output tax (sales)",
+  inputTax: "Input credit (purchases)",
   netPayable: "Net GST payable",
-  udhaarAgeing: "Udhaar Ageing",
-  salesByItem: "Item-wise Sale (is mahine)",
-  totalDue: "Total udhaar",
-  noDues: "Koi udhaar pending nahi 🎉",
+  receivablesAgeing: "Receivables Ageing",
+  salesByItem: "Sales by Product — This Month",
+  totalDue: "Total receivables",
+  noDues: "No outstanding receivables.",
+  noSales: "No sales recorded this month.",
 } as const;
 
 export const EntryTypes = { sale: "sale", purchase: "purchase" } as const;

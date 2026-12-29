@@ -34,19 +34,13 @@ export function LoginPage() {
   } as const;
 
   return (
-    <main
-      className="login-wrap"
-      style={{
-        padding: "var(--space-lg)",
-        background: "var(--color-surface)",
-        borderRadius: "var(--radius-lg)",
-        borderTop: "4px solid var(--color-orange)",
-      }}
-    >
-      <h1 style={{ color: "var(--color-navy)", marginTop: 0 }}>
-        {APP_NAME} <span style={{ color: "var(--color-orange)" }}>{APP_TAGLINE}</span>
-      </h1>
-      <h2>{AuthLabels.loginTitle}</h2>
+    <main className="login-shell">
+     <div className="login-wrap">
+      <span className="brand-mark" aria-hidden>CH</span>
+      <h1>{APP_NAME}</h1>
+      <p style={{ color: "var(--color-orange-dark)", fontWeight: 700, margin: ".2rem 0 0" }}>{APP_TAGLINE}</p>
+      <h2 style={{ color: "var(--color-navy)", marginBottom: ".25rem" }}>{AuthLabels.loginTitle}</h2>
+      <p style={{ color: "var(--color-text-muted)", marginTop: 0 }}>{AuthLabels.loginSubtitle}</p>
       <form onSubmit={onSubmit} style={{ display: "grid", gap: "var(--space-md)" }}>
         <label>
           {AuthLabels.email}
@@ -73,7 +67,7 @@ export function LoginPage() {
           type="submit"
           disabled={busy}
           style={{
-            background: "var(--color-navy)",
+            background: "var(--gradient-navy)",
             color: "var(--color-cream)",
             border: "none",
             borderRadius: "var(--radius-sm)",
@@ -83,12 +77,13 @@ export function LoginPage() {
             fontWeight: 600,
           }}
         >
-          {AuthLabels.login}
+          {busy ? AuthLabels.signingIn : AuthLabels.login}
         </button>
       </form>
       <p style={{ color: "var(--color-text-muted)", fontSize: "0.875rem" }}>
         {AuthLabels.demoHint}
       </p>
+     </div>
     </main>
   );
 }

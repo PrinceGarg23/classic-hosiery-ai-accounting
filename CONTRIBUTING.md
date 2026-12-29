@@ -33,5 +33,5 @@ This project is built in the open by Prince Garg with Chief as coding partner.
   details, GSTINs of real parties, API keys and secrets never enter this
   repository. Configuration comes from environment variables (`.env`,
   git-ignored; see `.env.example`).
-- Billing is GST-compliant ("pakka") only: every entry carries HSN codes,
+- Billing is GST-compliant only: every entry carries HSN codes,
   GST rates and CGST/SGST or IGST breakup.

@@ -1,7 +1,7 @@
 """Natural-language assistant (Phase 2: LLM-ready provider abstraction).
 
-Questions arrive in English or Hinglish ("is mahine sabse zyada kya bika?",
-"udhaar kitna hai?"). A provider (rule-based by default, LLM when an API
+Questions may be asked in English or Hinglish; responses are always
+in professional English. A provider (rule-based by default, LLM when an API
 key is configured — see ``llm_provider``) only classifies the intent;
 every number in an answer comes from structured database queries, never
 from the model.
@@ -23,7 +23,7 @@ from app.utils.money import format_inr, to_money
 
 
 class AssistantService:
-    """Answers shop questions from structured data."""
+    """Answers business questions from structured data."""
 
     def __init__(self, db: Session, provider: LLMProvider | None = None) -> None:
         self.db = db
@@ -46,8 +46,8 @@ class AssistantService:
             return AssistantAnswer(
                 intent=AssistantIntent.HELP,
                 answer=(
-                    "Main in sawalon ke jawab de sakta hoon: sabse zyada kya bika, "
-                    "udhaar kitna hai, low stock kiska hai, aaj/is mahine ki sale kitni hai."
+                    "I can answer questions about your best-selling item, outstanding receivables, "
+                    "low-stock items, and sales for today or this month."
                 ),
                 data={"supported_intents": [i.value for i in AssistantIntent]},
                 provider=self.provider.name,
@@ -61,15 +61,15 @@ class AssistantService:
         if result is None:
             return AssistantAnswer(
                 intent=AssistantIntent.TOP_SELLING_ITEM,
-                answer="Is mahine abhi tak koi sale entry nahi hai.",
+                answer="No sales have been recorded this month yet.",
                 data={},
             )
         item, quantity, revenue = result
         return AssistantAnswer(
             intent=AssistantIntent.TOP_SELLING_ITEM,
             answer=(
-                f"Sabse zyada bika: {item.name} — {quantity} {item.unit}, "
-                f"{format_inr(revenue)} ki sale (is mahine)."
+                f"Best-selling item this month: {item.name} — {quantity} {item.unit}, "
+                f"{format_inr(revenue)} in sales."
             ),
             data={
                 "item_id": item.id,
@@ -94,7 +94,7 @@ class AssistantService:
             )
         return AssistantAnswer(
             intent=AssistantIntent.OUTSTANDING_DUES,
-            answer=f"Customers se kul udhaar {format_inr(summary.receivables)} baaki hai.",
+            answer=f"Total outstanding receivables are {format_inr(summary.receivables)}.",
             data={"receivables": str(summary.receivables), "top_dues": top},
         )
 
@@ -102,9 +102,9 @@ class AssistantService:
         items = self.items.low_stock(DEFAULT_LOW_STOCK_THRESHOLD)
         names = ", ".join(f"{i.name} ({i.stock_quantity} {i.unit})" for i in items[:5])
         answer = (
-            f"{len(items)} items ka stock kam hai: {names}."
+            f"{len(items)} item(s) are low on stock: {names}."
             if items
-            else "Kisi item ka stock kam nahi hai. Sab theek hai."
+            else "No items are low on stock. Inventory levels look healthy."
         )
         return AssistantAnswer(
             intent=AssistantIntent.LOW_STOCK,
@@ -123,8 +123,8 @@ class AssistantService:
         return AssistantAnswer(
             intent=AssistantIntent.SALES_SUMMARY,
             answer=(
-                f"Aaj ki sale {format_inr(summary.sales_today)}, "
-                f"is mahine ki kul sale {format_inr(summary.sales_this_month)}."
+                f"Sales today total {format_inr(summary.sales_today)}; "
+                f"sales this month total {format_inr(summary.sales_this_month)}."
             ),
             data={
                 "sales_today": str(summary.sales_today),

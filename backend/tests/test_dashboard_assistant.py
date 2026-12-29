@@ -32,7 +32,7 @@ def test_dashboard_summary(client: TestClient, delhi_party: dict, socks_item: di
 def test_assistant_top_selling_hinglish(
     client: TestClient, delhi_party: dict, socks_item: dict
 ) -> None:
-    """Hinglish top-selling question answers from real data."""
+    """Hinglish input is accepted; the answer is in professional English."""
     _make_sale(client, delhi_party["id"], socks_item["id"])
     answer = client.post(
         "/api/v1/assistant/query",
@@ -41,15 +41,19 @@ def test_assistant_top_selling_hinglish(
     assert answer["intent"] == "top_selling_item"
     assert answer["data"]["item_name"] == "Test Cotton Socks"
     assert answer["data"]["quantity_sold"] == 100
+    assert answer["answer"].startswith("Best-selling item this month:")
 
 
-def test_assistant_udhaar(client: TestClient, delhi_party: dict, socks_item: dict) -> None:
-    """Udhaar question returns receivables and top dues."""
+def test_assistant_receivables_hinglish_input(
+    client: TestClient, delhi_party: dict, socks_item: dict
+) -> None:
+    """Receivables question returns outstanding dues with an English answer."""
     _make_sale(client, delhi_party["id"], socks_item["id"])
     answer = client.post("/api/v1/assistant/query", json={"question": "udhaar kitna hai?"}).json()
     assert answer["intent"] == "outstanding_dues"
     assert answer["data"]["receivables"] == "4725.00"
     assert answer["data"]["top_dues"][0]["party_name"] == "Demo Customer Delhi"
+    assert "Total outstanding receivables" in answer["answer"]
 
 
 def test_assistant_unknown_question_help(client: TestClient) -> None:
