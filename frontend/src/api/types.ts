@@ -28,6 +28,9 @@ export type AssistantIntent =
   | "low_stock"
   | "outstanding_dues"
   | "sales_summary"
+  | "expenses_summary"
+  | "profit_summary"
+  | "gst_payable"
   | "help";
 
 export interface AssistantAnswer {
@@ -289,4 +292,35 @@ export interface SearchHit { kind: string; id: number; title: string; subtitle: 
 export interface GlobalSearchResult {
   query: string; parties: SearchHit[]; items: SearchHit[];
   entries: SearchHit[]; expenses: SearchHit[];
+}
+
+export interface PurchaseOrderLine {
+  id: number; item_id: number; quantity_ordered: number;
+  quantity_received: number; quantity_pending: number;
+  unit_price: string; line_total: string;
+}
+export interface PurchaseOrder {
+  id: number; party_id: number; order_date: string;
+  expected_date: string | null; status: string;
+  reference: string | null; notes: string | null;
+  total_amount: string; lines: PurchaseOrderLine[];
+}
+export interface CreditDebitNote {
+  id: number; note_type: "credit" | "debit"; entry_id: number;
+  party_id: number; note_date: string; note_number: string | null;
+  reason: string | null; subtotal: string; total_amount: string;
+  cgst_amount: string; sgst_amount: string; igst_amount: string;
+  lines: { id: number; item_id: number; quantity: number; unit_price: string }[];
+}
+export interface ProductLabel {
+  item_id: number; sku: string; name: string; category: string;
+  sale_price: string; unit: string; barcode_value: string;
+}
+export interface DailyClosing {
+  closing_date: string; sales_count: number; sales_total: string;
+  purchases_count: number; purchases_total: string;
+  receipts_total: string; payments_total: string; expenses_total: string;
+  credit_notes_total: string; debit_notes_total: string;
+  cash_in: string; cash_out: string; net_cash: string;
+  by_mode: { mode: string; money_in: string; money_out: string; net: string }[];
 }

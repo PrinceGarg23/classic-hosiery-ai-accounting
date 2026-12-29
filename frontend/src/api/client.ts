@@ -36,6 +36,10 @@ import type {
   PartyStatement,
   PaymentLedger,
   ProfitReport,
+  PurchaseOrder,
+  CreditDebitNote,
+  ProductLabel,
+  DailyClosing,
 } from "./types";
 
 export function getToken(): string | null {
@@ -333,5 +337,42 @@ export function fetchPartyReminder(partyId: number): Promise<OutstandingReminder
 export function globalSearch(query: string): Promise<GlobalSearchResult> {
   return request<GlobalSearchResult>(
     `${ApiPaths.search}?q=${encodeURIComponent(query)}`,
+  );
+}
+
+export function fetchPurchaseOrders(): Promise<PurchaseOrder[]> {
+  return request<PurchaseOrder[]>(`${ApiPaths.purchaseOrders}?limit=100`);
+}
+export function createPurchaseOrder(payload: Record<string, unknown>): Promise<PurchaseOrder> {
+  return request<PurchaseOrder>(ApiPaths.purchaseOrders, {
+    method: "POST", body: JSON.stringify(payload),
+  });
+}
+export function receiveGoods(
+  orderId: number, payload: Record<string, unknown>,
+): Promise<{ purchase_order: PurchaseOrder; entry_id: number }> {
+  return request(`${ApiPaths.purchaseOrders}/${orderId}/receive`, {
+    method: "POST", body: JSON.stringify(payload),
+  });
+}
+export function cancelPurchaseOrder(orderId: number): Promise<PurchaseOrder> {
+  return request<PurchaseOrder>(`${ApiPaths.purchaseOrders}/${orderId}/cancel`, {
+    method: "POST",
+  });
+}
+export function fetchNotes(): Promise<CreditDebitNote[]> {
+  return request<CreditDebitNote[]>(`${ApiPaths.notes}?limit=100`);
+}
+export function createNote(payload: Record<string, unknown>): Promise<CreditDebitNote> {
+  return request<CreditDebitNote>(ApiPaths.notes, {
+    method: "POST", body: JSON.stringify(payload),
+  });
+}
+export function fetchProductLabels(): Promise<ProductLabel[]> {
+  return request<ProductLabel[]>(ApiPaths.productLabels);
+}
+export function fetchDailyClosing(date: string): Promise<DailyClosing> {
+  return request<DailyClosing>(
+    `${ApiPaths.dailyClosing}?closing_date=${encodeURIComponent(date)}`,
   );
 }

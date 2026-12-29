@@ -18,6 +18,7 @@ import { DashboardPage } from "./pages/DashboardPage";
 import { LoginPage } from "./pages/LoginPage";
 import { ItemsPage, PartiesPage } from "./pages/MastersPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { InventoryPage } from "./pages/InventoryPage";
 
 function Shell() {
   const { user, loading, logout } = useAuth();
@@ -29,7 +30,7 @@ function Shell() {
   useEffect(() => { if (user) refreshSettings(); }, [user, refreshSettings]);
   useEffect(() => {
     const views: AppView[] = [
-      "home", "bills", "parties", "items", "accounts", "reports", "settings",
+      "home", "bills", "parties", "items", "accounts", "reports", "inventory", "settings",
     ];
     function onKey(event: KeyboardEvent) {
       if (!event.altKey) return;
@@ -78,6 +79,7 @@ function Shell() {
         {view === "items" && <ItemsPage />}
         {view === "accounts" && <AccountsPage />}
         {view === "reports" && <><ReportsSection /><DataExchange /></>}
+        {view === "inventory" && <InventoryPage />}
         {view === "settings" && <SettingsPage onSettingsChange={refreshSettings} />}
         <p className="shortcuts-hint" title={SearchLabels.shortcutsTitle}>
           {SearchLabels.shortcutsHint}

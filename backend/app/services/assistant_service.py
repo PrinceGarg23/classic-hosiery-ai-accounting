@@ -17,7 +17,9 @@ from app.repositories.item_repository import ItemRepository
 from app.repositories.party_repository import PartyRepository
 from app.schemas.assistant import AssistantAnswer
 from app.services.dashboard_service import DashboardService
+from app.services.expense_service import ExpenseService
 from app.services.llm_provider import LLMProvider, RuleBasedProvider, get_llm_provider
+from app.services.report_service import ReportService
 from app.utils.dates import month_start
 from app.utils.money import format_inr, to_money
 
@@ -32,6 +34,8 @@ class AssistantService:
         self.items = ItemRepository(db)
         self.parties = PartyRepository(db)
         self.dashboard = DashboardService(db)
+        self.expenses = ExpenseService(db)
+        self.reports = ReportService(db)
 
     def answer(self, question: str, today: date | None = None) -> AssistantAnswer:
         """Answer one question; unknown questions return a help message."""
@@ -41,13 +45,16 @@ class AssistantService:
             AssistantIntent.OUTSTANDING_DUES: self._outstanding_dues,
             AssistantIntent.LOW_STOCK: self._low_stock,
             AssistantIntent.SALES_SUMMARY: self._sales_summary,
+            AssistantIntent.EXPENSES_SUMMARY: self._expenses_summary,
+            AssistantIntent.PROFIT_SUMMARY: self._profit_summary,
+            AssistantIntent.GST_PAYABLE: self._gst_payable,
         }.get(intent)
         if handler is None:
             return AssistantAnswer(
                 intent=AssistantIntent.HELP,
                 answer=(
                     "I can answer questions about your best-selling item, outstanding receivables, "
-                    "low-stock items, and sales for today or this month."
+                    "low-stock items, sales, expenses, profit, and GST payable for this month."
                 ),
                 data={"supported_intents": [i.value for i in AssistantIntent]},
                 provider=self.provider.name,
@@ -129,6 +136,70 @@ class AssistantService:
             data={
                 "sales_today": str(summary.sales_today),
                 "sales_this_month": str(summary.sales_this_month),
+            },
+        )
+
+    def _expenses_summary(self, today: date) -> AssistantAnswer:
+        summary = self.expenses.monthly_summary(today.year, today.month)
+        top = summary.by_category[0] if summary.by_category else None
+        detail = (
+            f" The largest category is {top.category} at {format_inr(top.amount)}." if top else ""
+        )
+        return AssistantAnswer(
+            intent=AssistantIntent.EXPENSES_SUMMARY,
+            answer=(
+                f"Expenses this month total {format_inr(summary.total_amount)} "
+                f"across {summary.expense_count} entries.{detail}"
+            ),
+            data={
+                "total_amount": str(summary.total_amount),
+                "expense_count": summary.expense_count,
+                "by_category": [row.model_dump(mode="json") for row in summary.by_category],
+            },
+        )
+
+    def _profit_summary(self, today: date) -> AssistantAnswer:
+        report = self.reports.profit(today.year, today.month)
+        return AssistantAnswer(
+            intent=AssistantIntent.PROFIT_SUMMARY,
+            answer=(
+                f"Estimated net profit this month is "
+                f"{format_inr(report.net_profit_estimate)} "
+                f"({report.net_margin_percent}% margin) on sales of "
+                f"{format_inr(report.sales_taxable_value)}. "
+                "This is an estimate based on purchase prices."
+            ),
+            data={
+                "sales_taxable_value": str(report.sales_taxable_value),
+                "gross_profit": str(report.gross_profit),
+                "total_expenses": str(report.total_expenses),
+                "net_profit_estimate": str(report.net_profit_estimate),
+                "net_margin_percent": str(report.net_margin_percent),
+            },
+        )
+
+    def _gst_payable(self, today: date) -> AssistantAnswer:
+        summary = self.reports.gst_summary(today.year, today.month)
+        if summary.net_tax_payable >= 0:
+            answer = (
+                f"Net GST payable this month is {format_inr(summary.net_tax_payable)} "
+                f"(output tax {format_inr(summary.sales.total_tax)} minus input credit "
+                f"{format_inr(summary.purchases.total_tax)}). "
+                "Please reconcile with your accountant before filing."
+            )
+        else:
+            answer = (
+                f"No GST is payable this month; excess input credit of "
+                f"{format_inr(-summary.net_tax_payable)} carries forward. "
+                "Please reconcile with your accountant before filing."
+            )
+        return AssistantAnswer(
+            intent=AssistantIntent.GST_PAYABLE,
+            answer=answer,
+            data={
+                "output_tax": str(summary.sales.total_tax),
+                "input_credit": str(summary.purchases.total_tax),
+                "net_tax_payable": str(summary.net_tax_payable),
             },
         )
 

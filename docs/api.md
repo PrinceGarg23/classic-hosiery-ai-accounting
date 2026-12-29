@@ -187,3 +187,17 @@ Recording a payment (`POST /entries/{id}/payments`) accepts `amount`,
 `mode`, `payment_date`, `reference` and `notes`; creating a bill with
 `amount_paid > 0` also writes the first ledger row (`payment_mode`,
 `payment_date`, `payment_reference`).
+
+## Inventory plus
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| POST/GET | `/purchase-orders` | Create/list purchase orders; filter `status` |
+| POST | `/purchase-orders/{id}/receive` | Goods receipt → creates purchase bill (GST + stock in), returns `entry_id` |
+| POST | `/purchase-orders/{id}/cancel` | Cancel an order with nothing received |
+| POST/GET | `/notes` | Credit note (sales return) / debit note (purchase return); filter `note_type` |
+| GET | `/product-labels?item_ids=1,2` | Barcode/SKU label data for the print sheet |
+| GET | `/reports/daily-closing?closing_date=` | Daily closing: bills, receipts, payments, expenses, cash by mode |
+
+Assistant intents now also include `expenses_summary`, `profit_summary`
+and `gst_payable` (English or Hinglish questions; English answers).

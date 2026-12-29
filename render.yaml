@@ -1,6 +1,8 @@
-# Render blueprint — backend API + PostgreSQL (config only, no deploy yet).
-# Prince: Render dashboard me "New Blueprint" se ye repo connect karna hoga;
-# secrets wahan set honge, kabhi repo me nahi. See docs/deployment.md.
+# Render blueprint - backend API only (config only, no deploy yet).
+# Recommended free stack: Vercel frontend + Render free backend +
+# Neon free PostgreSQL (non-expiring). Paste the Neon connection string
+# as DATABASE_URL in the Render dashboard; secrets never live in the repo.
+# See docs/deployment.md for the step-by-step guide.
 services:
   - type: web
     name: classic-hosiery-api
@@ -14,10 +16,9 @@ services:
         value: production
       - key: DEBUG
         value: "false"
+      # Neon connection string, e.g. postgresql://user:pass@host/db?sslmode=require
       - key: DATABASE_URL
-        fromDatabase:
-          name: classic-hosiery-db
-          property: connectionString
+        sync: false
       - key: JWT_SECRET
         generateValue: true
       - key: BUSINESS_STATE_CODE
@@ -30,8 +31,3 @@ services:
         value: rule_based
       - key: LLM_API_KEY
         sync: false
-
-databases:
-  - name: classic-hosiery-db
-    plan: free
-    databaseName: classic_hosiery

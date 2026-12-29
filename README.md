@@ -226,3 +226,17 @@ _Screenshots: dashboard, entry form, and reports._
   expenses, with gross/net margins.
 - **Global search + keyboard shortcuts**: Ctrl/Cmd+K searches parties,
   products, invoices and expenses; Alt+1–7 switches views on desktop.
+
+## Inventory plus
+
+- Purchase orders to suppliers; goods receipt converts received quantities
+  into a purchase bill (GST + stock) and tracks partial receipts.
+- Credit notes (sales returns) and debit notes (purchase returns) with GST
+  reversal, stock correction, and balance adjustment against the original bill.
+- Printable barcode/SKU label sheet with per-product copy counts.
+- Daily closing report: sales, purchases, receipts, payments, expenses,
+  notes, and net cash by payment mode.
+- Assistant answers expenses, profit, and GST payable questions.
+- Deployment: recommended free stack is Vercel (frontend) + Render free
+  (backend) + Neon free PostgreSQL (non-expiring) — step-by-step in
+  [`docs/deployment.md`](docs/deployment.md).
