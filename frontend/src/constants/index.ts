@@ -20,6 +20,10 @@ export const ApiPaths = {
   salesByItem: `${API_BASE}/reports/sales-by-item`,
   dataExport: (kind: string) => `${API_BASE}/data/export/${kind}.csv`,
   dataImport: (kind: string) => `${API_BASE}/data/import/${kind}`,
+  users: `${API_BASE}/auth/users`,
+  settings: `${API_BASE}/settings`,
+  demoReset: `${API_BASE}/settings/demo/reset`,
+  audit: `${API_BASE}/audit`,
 } as const;
 
 export const APP_NAME = "Classic Hosiery";
@@ -58,6 +62,7 @@ export const invoicePdfPath = (entryId: number) =>
 
 export const NavLabels = {
   home: "Home", bills: "Invoices", parties: "Parties", items: "Products", reports: "Reports",
+  settings: "Settings",
 } as const;
 
 export const ActionLabels = {
@@ -197,3 +202,82 @@ export const PartyTypes = ["customer", "supplier", "both"] as const;
 export const DefaultStateCode = "07";
 export const DefaultGstRate = "5";
 export const DefaultUnit = "pair";
+
+export const userPath = (id: number) => `${ApiPaths.users}/${id}`;
+export const userPasswordPath = (id: number) => `${ApiPaths.users}/${id}/password`;
+export const itemAdjustmentsPath = (id: number) => `${ApiPaths.items}/${id}/adjustments`;
+export const invoiceSharePath = (id: number) => `${ApiPaths.entries}/${id}/share`;
+
+export const SettingsLabels = {
+  title: "Settings",
+  subtitle: "Business profile, team access, and activity history.",
+  businessProfile: "Business Profile",
+  profileHint: "Printed on every tax invoice. State code decides CGST/SGST vs IGST.",
+  businessName: "Business name",
+  address: "Address",
+  email: "Email (optional)",
+  stateCode: "State code (07 = Delhi)",
+  saveProfile: "Save Profile",
+  demoMode: "Demo mode",
+  demoBanner: "Demo mode is on — you are viewing sample data, not real shop records.",
+  demoHint: "Turn demo mode off before entering real data. Demo reset is disabled while it is off.",
+  resetDemo: "Reset Demo Data",
+  confirmReset: "Reset all demo data back to the sample dataset? Current demo records will be cleared.",
+  users: "Team & Access",
+  usersHint: "Create logins, assign roles, deactivate access, or reset passwords.",
+  fullName: "Full name",
+  role: "Role",
+  admin: "Admin",
+  staff: "Staff",
+  accountant: "Accountant",
+  active: "Active",
+  inactive: "Inactive",
+  addUser: "Add User",
+  deactivate: "Deactivate",
+  reactivate: "Reactivate",
+  resetPassword: "Reset Password",
+  newPassword: "New password (min. 8 characters)",
+  auditLog: "Audit Log",
+  auditHint: "Who created, edited, or deleted records — newest first.",
+  noAudit: "No activity recorded yet.",
+  adminOnly: "This section is available to administrators only.",
+} as const;
+
+export const UserRoles = ["admin", "staff", "accountant"] as const;
+
+export const StockLabels = {
+  adjust: "Adjust Stock",
+  adjustmentDelta: "Change (+ add / − remove)",
+  reason: "Reason",
+  damage: "Damage",
+  countCorrection: "Count correction",
+  openingStock: "Opening stock",
+  sample: "Sample / display",
+  other: "Other",
+  applyAdjustment: "Apply Adjustment",
+  reorderLevel: "Low-stock alert level",
+  lowStockAlerts: "Low-Stock Alerts",
+  lowStockHint: "Products at or below their alert level — time to reorder.",
+  remaining: "left",
+} as const;
+
+export const AdjustmentReasons = [
+  "damage", "count_correction", "opening_stock", "sample", "other",
+] as const;
+
+export const ShareLabels = {
+  printInvoice: "Print Invoice",
+  shareWhatsApp: "Share on WhatsApp",
+  taxInvoice: "TAX INVOICE",
+  billedTo: "Billed to",
+  print: "Print",
+  close: "Close",
+  item: "Item",
+  qty: "Qty",
+  rate: "Rate",
+  gst: "GST",
+  amount: "Amount",
+  grandTotal: "Grand Total",
+  balanceDue: "Balance Due",
+  computerGenerated: "This is a computer-generated invoice.",
+} as const;

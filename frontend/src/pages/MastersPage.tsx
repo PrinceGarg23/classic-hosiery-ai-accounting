@@ -1,10 +1,12 @@
 /** Parties and products: search, create, full inline edit forms, delete. */
 import { useCallback, useEffect, useState } from "react";
 import {
-  deleteItem, deleteParty, fetchItems, fetchParties, updateItem, updateParty,
+  adjustStock, deleteItem, deleteParty, fetchItems, fetchParties, updateItem, updateParty,
 } from "../api/client";
 import type { Item, Party } from "../api/types";
-import { ActionLabels, FormLabels, Labels, NavLabels, PartyTypes } from "../constants";
+import {
+  ActionLabels, AdjustmentReasons, FormLabels, Labels, NavLabels, PartyTypes, StockLabels,
+} from "../constants";
 import { formatCount, formatInr } from "../utils/format";
 import {
   dangerButtonStyle, errorStyle, formGridStyle, headingStyle, inputStyle, labelStyle,
@@ -35,6 +37,12 @@ function useMessage() {
   }
   return { message, error, act, setError };
 }
+
+const reasonLabel = (r: string) =>
+  r === "damage" ? StockLabels.damage
+    : r === "opening_stock" ? StockLabels.openingStock
+    : r === "sample" ? StockLabels.sample
+    : r === "other" ? StockLabels.other : StockLabels.countCorrection;
 
 const partyTypeLabel = (t: Party["party_type"]) =>
   t === "customer" ? FormLabels.customer : t === "supplier" ? FormLabels.supplier : FormLabels.both;
@@ -137,6 +145,10 @@ export function ItemsPage() {
   const [rows, setRows] = useState<Item[]>([]);
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<Item | null>(null);
+  const [adjusting, setAdjusting] = useState<Item | null>(null);
+  const [delta, setDelta] = useState("");
+  const [reason, setReason] = useState<string>(AdjustmentReasons[1]);
+  const [adjustNotes, setAdjustNotes] = useState("");
   const { message, error, act, setError } = useMessage();
   const [loading, setLoading] = useState(true);
   const load = useCallback(() => {
@@ -159,6 +171,7 @@ export function ItemsPage() {
       sku: editing.sku.trim(), name: editing.name.trim(), category: editing.category,
       hsn_code: editing.hsn_code, gst_rate: editing.gst_rate, unit: editing.unit,
       purchase_price: editing.purchase_price, sale_price: editing.sale_price,
+      reorder_level: editing.reorder_level,
     }), load);
     if (ok) setEditing(null);
   }
@@ -210,6 +223,9 @@ export function ItemsPage() {
                   <label style={labelStyle}>{FormLabels.salePrice}
                     <input style={inputStyle} type="number" min="0" step="0.01" value={editing.sale_price}
                       onChange={(e) => setEditing({ ...editing, sale_price: e.target.value })} /></label>
+                  <label style={labelStyle}>{StockLabels.reorderLevel}
+                    <input style={inputStyle} type="number" min="0" step="1" value={editing.reorder_level}
+                      onChange={(e) => setEditing({ ...editing, reorder_level: Number(e.target.value) })} /></label>
                   <button type="submit" style={primaryButtonStyle}>{ActionLabels.saveChanges}</button>
                   <button type="button" style={secondaryButtonStyle} onClick={() => setEditing(null)}>
                     {ActionLabels.cancel}</button>
@@ -218,10 +234,42 @@ export function ItemsPage() {
                 <div className="card-actions">
                   <button style={secondaryButtonStyle} onClick={() => setEditing({ ...item })}>
                     {ActionLabels.edit}</button>
+                  <button style={secondaryButtonStyle} onClick={() => {
+                    setAdjusting(adjusting?.id === item.id ? null : item);
+                    setDelta(""); setAdjustNotes("");
+                  }}>{StockLabels.adjust}</button>
                   <button style={dangerButtonStyle} onClick={() => {
                     if (window.confirm(ActionLabels.confirmDelete)) void act(() => deleteItem(item.id), load);
                   }}>{ActionLabels.delete}</button>
                 </div>
+              )}
+              {adjusting?.id === item.id && (
+                <form style={formGridStyle} aria-label={StockLabels.adjust} onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (!delta || Number(delta) === 0) { setError(Labels.invalidAmount); return; }
+                  const ok = await act(() => adjustStock(item.id, {
+                    quantity_delta: Number(delta), reason, notes: adjustNotes || null,
+                  }), load);
+                  if (ok) setAdjusting(null);
+                }}>
+                  <label style={labelStyle}>{StockLabels.adjustmentDelta}
+                    <input style={inputStyle} type="number" step="1" required value={delta}
+                      onChange={(e) => setDelta(e.target.value)} /></label>
+                  <label style={labelStyle}>{StockLabels.reason}
+                    <select style={inputStyle} value={reason}
+                      onChange={(e) => setReason(e.target.value)}>
+                      {AdjustmentReasons.map((r) => (
+                        <option key={r} value={r}>{reasonLabel(r)}</option>
+                      ))}
+                    </select></label>
+                  <label style={labelStyle}>{ActionLabels.notes}
+                    <input style={inputStyle} value={adjustNotes}
+                      onChange={(e) => setAdjustNotes(e.target.value)} /></label>
+                  <button type="submit" style={primaryButtonStyle}>
+                    {StockLabels.applyAdjustment}</button>
+                  <button type="button" style={secondaryButtonStyle}
+                    onClick={() => setAdjusting(null)}>{ActionLabels.cancel}</button>
+                </form>
               )}
             </article>
           ))}

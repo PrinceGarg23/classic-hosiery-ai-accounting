@@ -2,19 +2,25 @@
 
 from fastapi import APIRouter, Depends, Query, Response, status
 
-from app.api.deps import get_item_service
+from app.api.deps import get_current_user, get_item_service
 from app.core.constants import DEFAULT_LOW_STOCK_THRESHOLD
+from app.models.user import User
 from app.schemas.common import Pagination
 from app.schemas.item import ItemCreate, ItemRead, ItemUpdate
+from app.schemas.stock import StockAdjustmentCreate, StockAdjustmentRead
 from app.services.item_service import ItemService
 
 router = APIRouter()
 
 
 @router.post("", response_model=ItemRead, status_code=status.HTTP_201_CREATED)
-def create_item(payload: ItemCreate, service: ItemService = Depends(get_item_service)) -> ItemRead:
+def create_item(
+    payload: ItemCreate,
+    user: User = Depends(get_current_user),
+    service: ItemService = Depends(get_item_service),
+) -> ItemRead:
     """Create a stock item (SKU must be unique)."""
-    return service.create_item(payload)  # type: ignore[return-value]
+    return service.create_item(payload, actor=user)  # type: ignore[return-value]
 
 
 @router.get("", response_model=list[ItemRead])
@@ -46,14 +52,44 @@ def get_item(item_id: int, service: ItemService = Depends(get_item_service)) -> 
 def update_item(
     item_id: int,
     payload: ItemUpdate,
+    user: User = Depends(get_current_user),
     service: ItemService = Depends(get_item_service),
 ) -> ItemRead:
     """Partially update an item (stock moves only via entries)."""
-    return service.update_item(item_id, payload)  # type: ignore[return-value]
+    return service.update_item(item_id, payload, actor=user)  # type: ignore[return-value]
 
 
 @router.delete("/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_item(item_id: int, service: ItemService = Depends(get_item_service)) -> Response:
+def delete_item(
+    item_id: int,
+    user: User = Depends(get_current_user),
+    service: ItemService = Depends(get_item_service),
+) -> Response:
     """Delete an item."""
-    service.delete_item(item_id)
+    service.delete_item(item_id, actor=user)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+    "/{item_id}/adjustments",
+    response_model=StockAdjustmentRead,
+    status_code=status.HTTP_201_CREATED,
+)
+def adjust_stock(
+    item_id: int,
+    payload: StockAdjustmentCreate,
+    user: User = Depends(get_current_user),
+    service: ItemService = Depends(get_item_service),
+) -> StockAdjustmentRead:
+    """Record a signed stock correction (damage, count fix, ...)."""
+    return service.adjust_stock(item_id, payload, actor=user)  # type: ignore[return-value]
+
+
+@router.get("/{item_id}/adjustments", response_model=list[StockAdjustmentRead])
+def list_adjustments(
+    item_id: int,
+    pagination: Pagination = Depends(),
+    service: ItemService = Depends(get_item_service),
+) -> list[StockAdjustmentRead]:
+    """Stock adjustment history for one product."""
+    return service.list_adjustments(item_id, pagination.skip, pagination.limit)  # type: ignore[return-value]

@@ -11,9 +11,12 @@ import logging
 from datetime import date, timedelta
 from decimal import Decimal
 
+from sqlalchemy.orm import Session
+
 from app.core.constants import EntryType, PartyType, UserRole
 from app.core.database import SessionLocal, init_db
 from app.core.logging import configure_logging
+from app.models.user import User
 from app.repositories.item_repository import ItemRepository
 from app.repositories.party_repository import PartyRepository
 from app.repositories.user_repository import UserRepository
@@ -123,16 +126,13 @@ DEMO_USERS = [
 ]
 
 
-def seed() -> None:
-    """Insert demo parties/items and a few bills if not already present."""
-    configure_logging()
-    init_db()
-    db = SessionLocal()
-    try:
+def seed_demo_data(db: Session, actor: User | None = None) -> dict[str, int]:
+    """Insert demo users/parties/items/bills if absent; return counts."""
+    if True:
         auth_service, users_repo = AuthService(db), UserRepository(db)
         for payload in DEMO_USERS:
             if users_repo.get_by_email(payload.email) is None:
-                auth_service.create_user(payload)
+                auth_service.create_user(payload, actor=actor)
         logger.info("Demo users ready: %s", ", ".join(u.email for u in DEMO_USERS))
 
         party_service, item_service = PartyService(db), ItemService(db)
@@ -141,12 +141,12 @@ def seed() -> None:
         parties = []
         for payload in DEMO_PARTIES:
             existing = parties_repo.get_by_gstin(payload.gstin) if payload.gstin else None
-            parties.append(existing or party_service.create_party(payload))
+            parties.append(existing or party_service.create_party(payload, actor=actor))
 
         items = []
         for payload in DEMO_ITEMS:
             existing = items_repo.get_by_sku(payload.sku)
-            items.append(existing or item_service.create_item(payload))
+            items.append(existing or item_service.create_item(payload, actor=actor))
 
         entry_service = EntryService(db)
         today = date.today()
@@ -192,7 +192,7 @@ def seed() -> None:
         created = 0
         for bill in demo_bills:
             try:
-                entry_service.create_entry(bill)
+                entry_service.create_entry(bill, actor=actor)
                 created += 1
             except Exception as exc:  # re-run safety: skip bills that fail
                 logger.info("Skipping demo bill %s: %s", bill.invoice_number, exc)
@@ -202,6 +202,16 @@ def seed() -> None:
             len(items),
             created,
         )
+        return {"parties": len(parties), "items": len(items), "entries": created}
+
+
+def seed() -> None:
+    """CLI entry point: initialise tables and load demo data."""
+    configure_logging()
+    init_db()
+    db = SessionLocal()
+    try:
+        seed_demo_data(db)
     finally:
         db.close()
 

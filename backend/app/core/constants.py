@@ -166,3 +166,43 @@ ENTRY_CSV_FIELDS = [
     "amount_paid",
     "notes",
 ]
+
+# --- Real-shop readiness: audit, settings, stock adjustments -----------------
+SETTINGS_SINGLETON_ID = 1
+SYSTEM_ACTOR_EMAIL = "system"
+WHATSAPP_SHARE_BASE_URL = "https://wa.me"
+DEFAULT_COUNTRY_CODE = "91"  # India; prepended to 10-digit party phones
+APP_VERSION = "0.3.0"
+
+
+class AuditAction(StrEnum):
+    """What happened to a record."""
+
+    CREATED = "created"
+    UPDATED = "updated"
+    DELETED = "deleted"
+    PAYMENT = "payment"
+    STOCK_ADJUSTMENT = "stock_adjustment"
+    PASSWORD_RESET = "password_reset"
+    DEMO_RESET = "demo_reset"
+    IMPORTED = "imported"
+
+
+class AuditEntity(StrEnum):
+    """Record kinds tracked in the audit trail."""
+
+    ENTRY = "entry"
+    PARTY = "party"
+    ITEM = "item"
+    USER = "user"
+    SETTINGS = "settings"
+
+
+class AdjustmentReason(StrEnum):
+    """Why stock was corrected outside a sale/purchase bill."""
+
+    DAMAGE = "damage"
+    COUNT_CORRECTION = "count_correction"
+    OPENING_STOCK = "opening_stock"
+    SAMPLE = "sample"
+    OTHER = "other"

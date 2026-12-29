@@ -10,14 +10,17 @@ from app.core.constants import UserRole
 from app.core.database import get_db
 from app.models.user import User
 from app.services.assistant_service import AssistantService
+from app.services.audit_service import AuditService
 from app.services.auth_service import AuthService
 from app.services.dashboard_service import DashboardService
 from app.services.data_exchange_service import DataExchangeService
+from app.services.demo_service import DemoService
 from app.services.entry_service import EntryService
 from app.services.invoice_service import InvoiceService
 from app.services.item_service import ItemService
 from app.services.party_service import PartyService
 from app.services.report_service import ReportService
+from app.services.settings_service import SettingsService
 
 
 def get_party_service(db: Session = Depends(get_db)) -> PartyService:
@@ -60,6 +63,21 @@ def get_data_exchange_service(db: Session = Depends(get_db)) -> DataExchangeServ
     return DataExchangeService(db)
 
 
+def get_settings_service(db: Session = Depends(get_db)) -> SettingsService:
+    """Business settings service bound to the request session."""
+    return SettingsService(db)
+
+
+def get_audit_service(db: Session = Depends(get_db)) -> AuditService:
+    """Audit trail service bound to the request session."""
+    return AuditService(db)
+
+
+def get_demo_service(db: Session = Depends(get_db)) -> DemoService:
+    """Demo reset service bound to the request session."""
+    return DemoService(db)
+
+
 def get_auth_service(db: Session = Depends(get_db)) -> AuthService:
     """Auth service bound to the request session."""
     return AuthService(db)
@@ -94,3 +112,7 @@ def require_roles(*roles: UserRole) -> Callable[..., User]:
         return user
 
     return guard
+
+
+require_admin = require_roles(UserRole.ADMIN)
+"""Shared admin guard (singleton so routes avoid call-in-default)."""
