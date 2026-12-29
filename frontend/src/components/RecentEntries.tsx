@@ -1,11 +1,12 @@
 /** Invoices as mobile cards: detail, payment, inline edit form, delete. */
 import { useCallback, useEffect, useState } from "react";
 import {
-  deleteEntry, downloadInvoice, fetchEntries, fetchParties,
+  deleteEntry, downloadInvoice, fetchEntries, fetchInvoiceShare, fetchParties,
   recordPayment, updateEntry,
 } from "../api/client";
 import type { Entry, Party } from "../api/types";
-import { ActionLabels, AuthLabels, FilterLabels, FormLabels, Labels } from "../constants";
+import { ActionLabels, AuthLabels, FilterLabels, FormLabels, Labels, ShareLabels } from "../constants";
+import { InvoicePrint } from "./InvoicePrint";
 import { SkeletonList } from "./Skeleton";
 import { useToast } from "./Toast";
 import { formatInr } from "../utils/format";
@@ -25,6 +26,7 @@ export function RecentEntries() {
   const [dateTo, setDateTo] = useState("");
   const [parties, setParties] = useState<Record<number, string>>({});
   const [openId, setOpenId] = useState<number | null>(null);
+  const [printEntry, setPrintEntry] = useState<Entry | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editInvoice, setEditInvoice] = useState("");
   const [editNotes, setEditNotes] = useState("");
@@ -129,6 +131,17 @@ export function RecentEntries() {
               <button style={primaryButtonStyle} onClick={() => void downloadInvoice(entry)}>
                 {AuthLabels.downloadInvoice}
               </button>
+              <button style={secondaryButtonStyle} onClick={() => setPrintEntry(entry)}>
+                {ShareLabels.printInvoice}
+              </button>
+              <button style={secondaryButtonStyle} onClick={() => void act(async () => {
+                const share = await fetchInvoiceShare(entry.id);
+                await downloadInvoice(entry);
+                window.open(share.whatsapp_url, "_blank", "noopener");
+                toast.success(share.note);
+              })}>
+                {ShareLabels.shareWhatsApp}
+              </button>
             </div>
             {openId === entry.id && (
               <div style={{ display: "grid", gap: "var(--space-sm)" }}>
@@ -191,6 +204,13 @@ export function RecentEntries() {
           </article>
         ))}
       </div>
+      {printEntry && (
+        <InvoicePrint
+          entry={printEntry}
+          partyName={parties[printEntry.party_id] ?? ""}
+          onClose={() => setPrintEntry(null)}
+        />
+      )}
     </section>
   );
 }

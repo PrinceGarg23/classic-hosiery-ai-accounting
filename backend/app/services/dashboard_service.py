@@ -4,11 +4,11 @@ from datetime import date
 
 from sqlalchemy.orm import Session
 
-from app.core.constants import DEFAULT_LOW_STOCK_THRESHOLD, EntryType
+from app.core.constants import EntryType
 from app.repositories.entry_repository import EntryRepository
 from app.repositories.item_repository import ItemRepository
 from app.repositories.party_repository import PartyRepository
-from app.schemas.dashboard import DashboardSummary
+from app.schemas.dashboard import DashboardSummary, LowStockAlert
 from app.utils.dates import month_start
 from app.utils.money import to_money
 
@@ -28,6 +28,7 @@ class DashboardService:
         reference = today or date.today()
         range_start = date_from or month_start(reference)
         range_end = date_to or reference
+        alerts = self.items.low_stock_alerts()
         return DashboardSummary(
             total_parties=self.parties.count(),
             total_items=self.items.count(),
@@ -44,5 +45,16 @@ class DashboardService:
             purchases_in_range=to_money(
                 self.entries.total_between(EntryType.PURCHASE, range_start, range_end)
             ),
-            low_stock_count=len(self.items.low_stock(DEFAULT_LOW_STOCK_THRESHOLD)),
+            low_stock_count=len(alerts),
+            low_stock_items=[
+                LowStockAlert(
+                    item_id=item.id,
+                    sku=item.sku,
+                    name=item.name,
+                    stock_quantity=item.stock_quantity,
+                    reorder_level=item.reorder_level,
+                    unit=item.unit,
+                )
+                for item in alerts
+            ],
         )

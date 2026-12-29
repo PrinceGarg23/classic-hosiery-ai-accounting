@@ -32,6 +32,20 @@ class UserRead(ORMModel):
     is_active: bool
 
 
+class UserUpdate(BaseModel):
+    """Admin-only partial update: name, role, active flag."""
+
+    full_name: str | None = Field(default=None, min_length=1, max_length=200)
+    role: UserRole | None = None
+    is_active: bool | None = None
+
+
+class PasswordReset(BaseModel):
+    """Admin sets a new password for a user (never echoed back)."""
+
+    new_password: str = Field(min_length=PASSWORD_MIN_LENGTH, max_length=256)
+
+
 class TokenResponse(BaseModel):
     """JWT returned on successful login."""
 

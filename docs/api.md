@@ -146,3 +146,21 @@ All require auth. Money values are decimal strings.
   `sales_in_range` and `purchases_in_range`.
 - CSV import order: parties → products → invoices. Import returns
   `{created, skipped, errors[]}`; valid rows import even if others fail.
+
+## Real-shop readiness
+
+- `GET /api/v1/settings` — business profile (any signed-in user);
+  `PATCH /api/v1/settings` — update profile / demo mode (admin).
+  Profile is printed on invoice PDFs; state code drives GST split.
+- `POST /api/v1/settings/demo/reset` — clear + reseed demo data
+  (admin, demo mode must be on; users/settings/audit preserved).
+- `PATCH /api/v1/auth/users/{id}` — name/role/is_active (admin);
+  `POST /api/v1/auth/users/{id}/password` — set a new password (admin).
+- `GET /api/v1/audit?entity_type=&action=&entity_id=` — audit trail,
+  newest first (admin).
+- `POST /api/v1/items/{id}/adjustments` — signed stock correction with
+  reason; `GET /api/v1/items/{id}/adjustments` — adjustment history.
+  Items carry `reorder_level`; dashboard summary includes
+  `low_stock_items` alerts.
+- `GET /api/v1/entries/{id}/share` — WhatsApp (wa.me) share link +
+  invoice summary message.

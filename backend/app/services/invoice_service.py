@@ -2,12 +2,14 @@
 
 Branding colours come from ``core.constants`` (navy/orange/cream) so the
 invoice matches the Classic Hosiery identity and the frontend theme.
-Business header values come from settings — dummy defaults in the repo,
-real values only via environment variables.
+Business header values come from the DB business profile (Settings page),
+falling back to environment defaults before the profile is saved.
 """
 
 import io
+import re
 from decimal import Decimal
+from urllib.parse import quote
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -17,10 +19,19 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, Tabl
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.core.constants import BRAND_CREAM, BRAND_NAVY, BRAND_ORANGE, INVOICE_TITLE
+from app.core.constants import (
+    BRAND_CREAM,
+    BRAND_NAVY,
+    BRAND_ORANGE,
+    DEFAULT_COUNTRY_CODE,
+    INVOICE_TITLE,
+    WHATSAPP_SHARE_BASE_URL,
+)
 from app.core.exceptions import NotFoundError
 from app.models.entry import LedgerEntry
 from app.repositories.entry_repository import EntryRepository
+from app.schemas.entry import InvoiceShare
+from app.services.settings_service import SettingsService
 from app.utils.money import format_inr
 
 _NAVY = colors.HexColor(BRAND_NAVY)
@@ -32,8 +43,23 @@ class InvoiceService:
     """Renders a ledger entry as a GST tax-invoice PDF."""
 
     def __init__(self, db: Session) -> None:
+        self.db = db
         self.entries = EntryRepository(db)
         self.settings = get_settings()
+
+    def _business_header(self) -> tuple[str, str, str]:
+        profile = SettingsService(self.db).peek()
+        if profile is not None:
+            return (
+                profile.business_name,
+                profile.address or "",
+                profile.gstin or "",
+            )
+        return (
+            self.settings.business_name,
+            self.settings.business_address,
+            self.settings.business_gstin,
+        )
 
     def invoice_pdf(self, entry_id: int) -> tuple[bytes, str]:
         """Return ``(pdf_bytes, filename)`` for one entry."""
@@ -43,6 +69,41 @@ class InvoiceService:
         filename = f"invoice-{entry.invoice_number or entry.id}.pdf"
         return self._render(entry), filename
 
+    def whatsapp_share(self, entry_id: int) -> InvoiceShare:
+        """Build a wa.me link with an invoice summary message.
+
+        WhatsApp links cannot attach files, so the message asks the
+        sender to attach the downloaded invoice PDF in the chat.
+        """
+        entry = self.entries.get_by_id(entry_id)
+        if entry is None:
+            raise NotFoundError(f"Entry {entry_id} not found.")
+        business_name, _, _ = self._business_header()
+        invoice_label = entry.invoice_number or str(entry.id)
+        message = (
+            f"Hello {entry.party.name},\n"
+            f"Invoice {invoice_label} from {business_name} dated "
+            f"{entry.entry_date.isoformat()}.\n"
+            f"Total: {format_inr(entry.total_amount)} | "
+            f"Paid: {format_inr(entry.amount_paid)} | "
+            f"Balance due: {format_inr(entry.balance_due)}.\n"
+            "Please find the invoice PDF attached."
+        )
+        phone = re.sub(r"\D", "", entry.party.phone or "")
+        if len(phone) == 10:
+            phone = DEFAULT_COUNTRY_CODE + phone
+        url = (
+            f"{WHATSAPP_SHARE_BASE_URL}/{phone}?text={quote(message)}"
+            if phone
+            else (f"{WHATSAPP_SHARE_BASE_URL}/?text={quote(message)}")
+        )
+        return InvoiceShare(
+            whatsapp_url=url,
+            message=message,
+            party_phone=entry.party.phone,
+            note="Download the invoice PDF and attach it in the WhatsApp chat.",
+        )
+
     def _render(self, entry: LedgerEntry) -> bytes:
         buffer = io.BytesIO()
         doc = SimpleDocTemplate(buffer, pagesize=A4, topMargin=15 * mm, bottomMargin=15 * mm)
@@ -51,10 +112,11 @@ class InvoiceService:
         small = ParagraphStyle("small", fontSize=9, leading=12, textColor=colors.grey)
 
         party = entry.party
+        business_name, business_address, business_gstin = self._business_header()
         story = [
-            Paragraph(self.settings.business_name, title),
-            Paragraph(self.settings.business_address, small),
-            Paragraph(f"GSTIN: {self.settings.business_gstin}", small),
+            Paragraph(business_name, title),
+            Paragraph(business_address, small),
+            Paragraph(f"GSTIN: {business_gstin}", small),
             Spacer(1, 4 * mm),
             Paragraph(f"<b>{INVOICE_TITLE}</b>", normal),
             Paragraph(
@@ -129,6 +191,6 @@ class InvoiceService:
         )
         story.append(totals_table)
         story.append(Spacer(1, 8 * mm))
-        story.append(Paragraph("This is a computer-generated invoice. Demo data only.", small))
+        story.append(Paragraph("This is a computer-generated invoice.", small))
         doc.build(story)
         return buffer.getvalue()

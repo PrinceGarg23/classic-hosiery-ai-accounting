@@ -13,6 +13,12 @@ export interface DashboardSummary {
   sales_in_range: string;
   purchases_in_range: string;
   low_stock_count: number;
+  low_stock_items: LowStockAlert[];
+}
+
+export interface LowStockAlert {
+  item_id: number; sku: string; name: string;
+  stock_quantity: number; reorder_level: number; unit: string;
 }
 
 export type AssistantIntent =
@@ -81,7 +87,7 @@ export interface Item {
   stock_quantity: number;
   purchase_price: string;
   sale_price: string;
-  hsn_code: string; gst_rate: string; unit: string;
+  hsn_code: string; gst_rate: string; unit: string; reorder_level: number;
 }
 
 export interface ImportResult {
@@ -147,4 +153,50 @@ export interface SalesByItemReport {
   total_quantity: number;
   total_taxable_revenue: string;
   rows: SalesByItemRow[];
+}
+
+export interface BusinessSettings {
+  business_name: string;
+  gstin: string | null;
+  address: string | null;
+  phone: string | null;
+  email: string | null;
+  state_code: string;
+  demo_mode: boolean;
+}
+
+export interface AuditEntry {
+  id: number;
+  user_id: number | null;
+  user_email: string;
+  action: string;
+  entity_type: string;
+  entity_id: number | null;
+  summary: string;
+  details: string | null;
+  created_at: string;
+}
+
+export interface StockAdjustment {
+  id: number;
+  item_id: number;
+  quantity_delta: number;
+  resulting_stock: number;
+  reason: string;
+  notes: string | null;
+  created_at: string;
+}
+
+export interface InvoiceShare {
+  whatsapp_url: string;
+  message: string;
+  party_phone: string | null;
+  note: string;
+}
+
+export interface DemoResetResult {
+  message: string;
+  parties: number;
+  items: number;
+  entries: number;
 }

@@ -10,14 +10,17 @@ from decimal import Decimal
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.core.constants import EntryType
+from app.core.constants import AuditAction, AuditEntity, EntryType
 from app.core.exceptions import ConflictError, NotFoundError, ValidationError
 from app.models.entry import EntryLine, LedgerEntry
+from app.models.user import User
 from app.repositories.entry_repository import EntryRepository
 from app.repositories.item_repository import ItemRepository
 from app.repositories.party_repository import PartyRepository
 from app.schemas.entry import EntryCreate, EntryUpdate
+from app.services.audit_service import record_audit
 from app.services.gst_service import compute_gst
+from app.services.settings_service import SettingsService
 from app.utils.money import to_money
 
 
@@ -31,7 +34,7 @@ class EntryService:
         self.parties = PartyRepository(db)
         self.settings = get_settings()
 
-    def create_entry(self, payload: EntryCreate) -> LedgerEntry:
+    def create_entry(self, payload: EntryCreate, actor: User | None = None) -> LedgerEntry:
         """Create a sale/purchase bill and move stock accordingly."""
         party = self.parties.get_by_id(payload.party_id)
         if party is None:
@@ -56,7 +59,7 @@ class EntryService:
         gst = compute_gst(
             [(unit_price * qty, item.gst_rate) for item, qty, unit_price in resolved],  # type: ignore[attr-defined]
             party_state_code=party.state_code,
-            business_state_code=self.settings.business_state_code,
+            business_state_code=SettingsService(self.db).business_state_code(),
         )
         total = to_money(subtotal + gst.total_tax)
         if payload.amount_paid > total:
@@ -92,6 +95,15 @@ class EntryService:
                 item.stock_quantity += quantity  # type: ignore[attr-defined]
 
         self.entries.add(entry)
+        record_audit(
+            self.db,
+            actor,
+            AuditAction.CREATED,
+            AuditEntity.ENTRY,
+            entry.id,
+            f"{entry.entry_type.value.title()} bill created: "
+            f"{entry.invoice_number or entry.id} for {party.name}, total {total}",
+        )
         self.db.commit()
         return self.get_entry(entry.id)
 
@@ -114,16 +126,26 @@ class EntryService:
             raise ValidationError("date_to must be on or after date_from")
         return self.entries.list_entries(entry_type, skip, limit, **filters)
 
-    def update_entry(self, entry_id: int, payload: EntryUpdate) -> LedgerEntry:
+    def update_entry(
+        self, entry_id: int, payload: EntryUpdate, actor: User | None = None
+    ) -> LedgerEntry:
         """Edit invoice number / notes only (see EntryUpdate)."""
         entry = self.get_entry(entry_id)
         data = payload.model_dump(exclude_unset=True)
         for field, value in data.items():
             setattr(entry, field, value)
+        record_audit(
+            self.db,
+            actor,
+            AuditAction.UPDATED,
+            AuditEntity.ENTRY,
+            entry.id,
+            f"Bill updated: {entry.invoice_number or entry.id}",
+        )
         self.db.commit()
         return self.get_entry(entry_id)
 
-    def delete_entry(self, entry_id: int) -> None:
+    def delete_entry(self, entry_id: int, actor: User | None = None) -> None:
         """Delete a bill and reverse its stock movement atomically."""
         entry = self.get_entry(entry_id)
         for line in entry.lines:
@@ -136,14 +158,32 @@ class EntryService:
                 if item.stock_quantity < line.quantity:
                     raise ConflictError(f"Cannot delete: {item.name} stock already sold onward")
                 item.stock_quantity -= line.quantity
+        record_audit(
+            self.db,
+            actor,
+            AuditAction.DELETED,
+            AuditEntity.ENTRY,
+            entry.id,
+            f"Bill deleted: {entry.invoice_number or entry.id}, total {entry.total_amount}",
+        )
         self.db.delete(entry)
         self.db.commit()
 
-    def record_payment(self, entry_id: int, amount: Decimal) -> LedgerEntry:
+    def record_payment(
+        self, entry_id: int, amount: Decimal, actor: User | None = None
+    ) -> LedgerEntry:
         """Record a payment against a bill; overpayment is rejected."""
         entry = self.get_entry(entry_id)
         if amount > entry.balance_due:
             raise ValidationError(f"Payment {amount} exceeds balance due {entry.balance_due}")
         entry.amount_paid = to_money(entry.amount_paid + amount)
+        record_audit(
+            self.db,
+            actor,
+            AuditAction.PAYMENT,
+            AuditEntity.ENTRY,
+            entry.id,
+            f"Payment recorded on bill {entry.invoice_number or entry.id}: {amount}",
+        )
         self.db.commit()
         return self.get_entry(entry_id)

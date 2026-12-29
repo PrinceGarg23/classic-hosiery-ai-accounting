@@ -33,6 +33,15 @@ class ItemRepository(BaseRepository[Item]):
         stmt = select(Item).where(Item.stock_quantity <= threshold).order_by(Item.stock_quantity)
         return list(self.db.scalars(stmt))
 
+    def low_stock_alerts(self) -> list[Item]:
+        """Items at/below their own reorder level, lowest stock first."""
+        stmt = (
+            select(Item)
+            .where(Item.stock_quantity <= Item.reorder_level)
+            .order_by(Item.stock_quantity)
+        )
+        return list(self.db.scalars(stmt))
+
     def total_stock_value(self) -> Decimal:
         """Inventory value at purchase price across all items."""
         value = self.db.scalar(

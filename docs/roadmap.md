@@ -44,7 +44,16 @@ Built one focused hour a day. Each phase ships something usable.
 - [x] Ship checklist: deploy, env vars, demo-account removal, domain/SSL
 - [ ] Production deployment and public demo link
 
-## Phase 6 — Automation
+## Phase 6 — Real-shop ready
+
+- [x] User management UI (create, roles, deactivate, password reset)
+- [x] Audit log of who created/edited/deleted records
+- [x] Business settings in DB, used on invoice PDFs
+- [x] Stock adjustments + per-product low-stock alerts
+- [x] Print-friendly invoice view + WhatsApp share link
+- [x] Demo-mode banner and admin demo-data reset
+
+## Phase 7 — Automation
 
 - [ ] Document/photo → draft entry extraction with human approval
 - [ ] Evaluation set for assistant answers (golden questions + expected data)

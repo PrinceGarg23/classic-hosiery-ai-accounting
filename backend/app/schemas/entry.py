@@ -73,3 +73,12 @@ class EntryRead(ORMModel):
     status: PaymentStatus
     notes: str | None
     lines: list[EntryLineRead]
+
+
+class InvoiceShare(BaseModel):
+    """WhatsApp share payload: wa.me link + message (PDF attached manually)."""
+
+    whatsapp_url: str
+    message: str
+    party_phone: str | None
+    note: str

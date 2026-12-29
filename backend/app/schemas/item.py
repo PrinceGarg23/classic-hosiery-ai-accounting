@@ -4,7 +4,13 @@ from decimal import Decimal
 
 from pydantic import BaseModel, Field
 
-from app.core.constants import DEFAULT_GST_RATE, DEFAULT_UNIT, GST_RATE_MAX, GST_RATE_MIN
+from app.core.constants import (
+    DEFAULT_GST_RATE,
+    DEFAULT_LOW_STOCK_THRESHOLD,
+    DEFAULT_UNIT,
+    GST_RATE_MAX,
+    GST_RATE_MIN,
+)
 from app.schemas.common import ORMModel
 
 
@@ -20,6 +26,7 @@ class ItemBase(BaseModel):
     purchase_price: Decimal = Field(default=Decimal("0.00"), ge=0)
     sale_price: Decimal = Field(default=Decimal("0.00"), ge=0)
     stock_quantity: int = Field(default=0, ge=0)
+    reorder_level: int = Field(default=DEFAULT_LOW_STOCK_THRESHOLD, ge=0)
 
 
 class ItemCreate(ItemBase):
@@ -39,6 +46,7 @@ class ItemUpdate(BaseModel):
     unit: str | None = Field(default=None, max_length=32)
     purchase_price: Decimal | None = Field(default=None, ge=0)
     sale_price: Decimal | None = Field(default=None, ge=0)
+    reorder_level: int | None = Field(default=None, ge=0)
 
 
 class ItemRead(ORMModel, ItemBase):

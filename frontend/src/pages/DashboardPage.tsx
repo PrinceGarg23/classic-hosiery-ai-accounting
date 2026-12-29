@@ -12,7 +12,7 @@ import { BarList, SalesTrendChart, type BarRow, type TrendPoint } from "../compo
 import { SkeletonCards } from "../components/Skeleton";
 import { StatCard } from "../components/StatCard";
 import { inputStyle, labelStyle, secondaryButtonStyle } from "../components/formStyles";
-import { FilterLabels, Labels } from "../constants";
+import { FilterLabels, Labels, StockLabels } from "../constants";
 import { formatCount, formatInr } from "../utils/format";
 
 type Preset = "today" | "last7" | "month" | "custom";
@@ -178,6 +178,23 @@ export function DashboardPage() {
           <StatCard label={Labels.stockValue} value={formatInr(summary.stock_value)} icon="box" />
           <StatCard label={Labels.lowStock} value={formatCount(summary.low_stock_count)} icon="alert" />
         </div>
+      )}
+      {summary && summary.low_stock_items.length > 0 && (
+        <section className="panel" aria-label={StockLabels.lowStockAlerts}>
+          <h2>{StockLabels.lowStockAlerts}</h2>
+          <p className="hint">{StockLabels.lowStockHint}</p>
+          <div className="card-list">
+            {summary.low_stock_items.map((item) => (
+              <article key={item.item_id} className="list-card">
+                <strong>{item.name} <span className="badge unpaid">{item.sku}</span></strong>
+                <span>
+                  {formatCount(item.stock_quantity)} {item.unit} {StockLabels.remaining}
+                  {" · "}{StockLabels.reorderLevel}: {formatCount(item.reorder_level)}
+                </span>
+              </article>
+            ))}
+          </div>
+        </section>
       )}
       <div className="dashboard-charts">
         <SalesTrendChart points={trend} />

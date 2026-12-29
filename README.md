@@ -185,3 +185,24 @@ _Screenshots: dashboard, entry form, and reports._
   search/filter, toast notifications, loading skeletons, accessibility
   pass (skip link, aria labels/live regions, focus states).
 - Launch steps: [`docs/ship-checklist.md`](docs/ship-checklist.md).
+
+## Real-shop ready
+
+- **Settings page**: business profile (name, GSTIN, address, phone, email,
+  state code) stored in the database and printed on invoice PDFs; the
+  state code also drives the CGST/SGST vs IGST split.
+- **Team & access (admin)**: create users, assign admin/staff/accountant
+  roles, deactivate/reactivate logins, reset passwords — with lock-out
+  guards (you cannot deactivate/demote yourself or the last admin).
+- **Audit log (admin)**: every bill/party/product/user/settings change,
+  payment, stock adjustment, password reset and demo reset is recorded
+  with who did it and when.
+- **Stock adjustments**: signed corrections with reason (damage, count
+  correction, opening stock, sample, other); per-product reorder level
+  drives low-stock alerts on the dashboard.
+- **Print & share**: print-friendly tax invoice view plus a WhatsApp
+  share link (wa.me) with an invoice summary — the PDF downloads for
+  attaching in the chat.
+- **Demo mode**: banner while sample data is active; admins can reset
+  demo data to the seed. Reset is refused once demo mode is off, so real
+  records cannot be wiped by it.

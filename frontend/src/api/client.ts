@@ -3,10 +3,18 @@
  * functions; they never use fetch directly. The JWT (from login) is
  * attached here so no component handles tokens itself.
  */
-import { ApiPaths, StorageKeys, invoicePdfPath } from "../constants";
+import {
+  ApiPaths, StorageKeys, invoicePdfPath, invoiceSharePath,
+  itemAdjustmentsPath, userPasswordPath, userPath,
+} from "../constants";
 import type {
   AssistantAnswer,
+  AuditEntry,
+  BusinessSettings,
   DashboardSummary,
+  DemoResetResult,
+  InvoiceShare,
+  StockAdjustment,
   DataKind,
   EntryFilters,
   ImportResult,
@@ -203,4 +211,43 @@ export function fetchPartyLedger(): Promise<PartyLedgerReport> {
 
 export function fetchSalesByItem(): Promise<SalesByItemReport> {
   return request<SalesByItemReport>(ApiPaths.salesByItem);
+}
+
+export function fetchSettings(): Promise<BusinessSettings> {
+  return request<BusinessSettings>(ApiPaths.settings);
+}
+export function updateSettings(payload: Record<string, unknown>): Promise<BusinessSettings> {
+  return request<BusinessSettings>(ApiPaths.settings, {
+    method: "PATCH", body: JSON.stringify(payload),
+  });
+}
+export function resetDemoData(): Promise<DemoResetResult> {
+  return request<DemoResetResult>(ApiPaths.demoReset, { method: "POST" });
+}
+export function fetchUsers(): Promise<User[]> {
+  return request<User[]>(ApiPaths.users);
+}
+export function createUser(payload: Record<string, unknown>): Promise<User> {
+  return request<User>(ApiPaths.users, { method: "POST", body: JSON.stringify(payload) });
+}
+export function updateUser(id: number, payload: Record<string, unknown>): Promise<User> {
+  return request<User>(userPath(id), { method: "PATCH", body: JSON.stringify(payload) });
+}
+export function resetUserPassword(id: number, newPassword: string): Promise<User> {
+  return request<User>(userPasswordPath(id), {
+    method: "POST", body: JSON.stringify({ new_password: newPassword }),
+  });
+}
+export function fetchAuditLog(): Promise<AuditEntry[]> {
+  return request<AuditEntry[]>(`${ApiPaths.audit}?limit=50`);
+}
+export function adjustStock(
+  itemId: number, payload: Record<string, unknown>,
+): Promise<StockAdjustment> {
+  return request<StockAdjustment>(itemAdjustmentsPath(itemId), {
+    method: "POST", body: JSON.stringify(payload),
+  });
+}
+export function fetchInvoiceShare(entryId: number): Promise<InvoiceShare> {
+  return request<InvoiceShare>(invoiceSharePath(entryId));
 }
