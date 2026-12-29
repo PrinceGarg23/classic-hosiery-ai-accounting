@@ -19,6 +19,13 @@ This project is built in the open by Prince Garg with Chief as coding partner.
 - Every module, class and public function carries a docstring.
 - Type hints everywhere; `ruff` for linting and formatting.
 - Tests live in `backend/tests/` and must pass before a PR is merged.
+  CI (`.github/workflows/ci.yml`) runs backend pytest + ruff and the
+  frontend build on every push/PR — keep it green.
+- Centralised constants/themes/utils only: backend values in
+  `backend/app/core/constants.py`, frontend tokens in
+  `frontend/src/theme/` + `frontend/src/constants/`. No magic strings,
+  numbers or hard-coded colours in components/services.
+- New endpoints ship with tests in the same PR.
 
 ## Data rules
 

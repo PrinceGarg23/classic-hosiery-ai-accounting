@@ -140,11 +140,24 @@ as **IGST**. Party GSTINs are format-validated on creation.
 - [x] Phase 2 — JWT auth with admin/staff/accountant roles, Alembic migrations
 - [x] Phase 2 — GST invoice PDF download, login-protected React dashboard
 - [x] Phase 2 — LLM-ready assistant provider (env key, rule-based fallback)
-- [ ] Phase 2 — Deployed public demo with dummy data
+- [x] Phase 3 — Reports: monthly GST summary, udhaar ageing, sales by item
+- [x] Phase 3 — Frontend entry/party/item creation forms (purchase-import flow)
+- [x] Phase 3 — Deploy config (Render blueprint + Vercel) and GitHub Actions CI
+- [ ] Phase 2 — Deployed public demo with dummy data (config ready, deploy pending)
 - [ ] Phase 3 — Invoice draft generation, document-to-entry extraction
       with human approval, evaluation set
 
 See [`docs/roadmap.md`](docs/roadmap.md) for detail.
+
+## Screenshots
+
+<!-- TODO(Prince): dashboard + reports screenshots yahan add karne hain.
+     Demo data ke saath local run karke screenshot lo, docs/screenshots/ me
+     rakho aur neeche wali lines uncomment karo. -->
+<!-- ![Dashboard](docs/screenshots/dashboard.png) -->
+<!-- ![Reports](docs/screenshots/reports.png) -->
+
+_Screenshots coming soon — dashboard, entry form aur reports section._
 
 ## Status
 

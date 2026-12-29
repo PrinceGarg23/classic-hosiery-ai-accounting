@@ -16,6 +16,7 @@ from app.services.entry_service import EntryService
 from app.services.invoice_service import InvoiceService
 from app.services.item_service import ItemService
 from app.services.party_service import PartyService
+from app.services.report_service import ReportService
 
 
 def get_party_service(db: Session = Depends(get_db)) -> PartyService:
@@ -46,6 +47,11 @@ def get_dashboard_service(db: Session = Depends(get_db)) -> DashboardService:
 def get_assistant_service(db: Session = Depends(get_db)) -> AssistantService:
     """Assistant service bound to the request session."""
     return AssistantService(db)
+
+
+def get_report_service(db: Session = Depends(get_db)) -> ReportService:
+    """Report service bound to the request session."""
+    return ReportService(db)
 
 
 def get_auth_service(db: Session = Depends(get_db)) -> AuthService:

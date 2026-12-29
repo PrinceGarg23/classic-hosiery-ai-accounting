@@ -8,6 +8,11 @@ import type {
   AssistantAnswer,
   DashboardSummary,
   Entry,
+  GstSummary,
+  Item,
+  Party,
+  PartyLedgerReport,
+  SalesByItemReport,
   TokenResponse,
   User,
 } from "./types";
@@ -81,4 +86,45 @@ export async function downloadInvoice(entry: Entry): Promise<void> {
   link.download = `invoice-${entry.invoice_number ?? entry.id}.pdf`;
   link.click();
   URL.revokeObjectURL(url);
+}
+
+export function fetchParties(): Promise<Party[]> {
+  return request<Party[]>(ApiPaths.parties);
+}
+
+export function fetchItems(): Promise<Item[]> {
+  return request<Item[]>(ApiPaths.items);
+}
+
+export function createParty(payload: Record<string, unknown>): Promise<Party> {
+  return request<Party>(ApiPaths.parties, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function createItem(payload: Record<string, unknown>): Promise<Item> {
+  return request<Item>(ApiPaths.items, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function createEntry(payload: Record<string, unknown>): Promise<Entry> {
+  return request<Entry>(ApiPaths.entries, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchGstSummary(): Promise<GstSummary> {
+  return request<GstSummary>(ApiPaths.gstSummary);
+}
+
+export function fetchPartyLedger(): Promise<PartyLedgerReport> {
+  return request<PartyLedgerReport>(ApiPaths.partyLedger);
+}
+
+export function fetchSalesByItem(): Promise<SalesByItemReport> {
+  return request<SalesByItemReport>(ApiPaths.salesByItem);
 }

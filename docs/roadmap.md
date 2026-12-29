@@ -23,7 +23,18 @@ Built one focused hour a day. Each phase ships something usable.
 - [ ] Deployed public demo with dummy data (Render/Railway free tier)
 - [ ] Full LLM tool-calling (multi-step) over the service layer
 
-## Phase 3 — Automation
+## Phase 3 — Reports, forms, deploy-readiness
+
+- [x] Reports API: monthly GST summary (output vs input), party ledger /
+      udhaar ageing buckets, item-wise sales for a period
+- [x] Frontend forms: sale + purchase/import entry, new party, new item
+- [x] Reports section in the dashboard UI
+- [x] Deploy config only: `render.yaml` (API + PostgreSQL, `/health` check),
+      `frontend/vercel.json`, env checklist in `docs/deployment.md`
+- [x] GitHub Actions CI: backend pytest + ruff, frontend build
+- [ ] Actual deploy (Prince ke approval par) + public demo link
+
+## Phase 4 — Automation
 
 - [ ] Document/photo → draft entry extraction with human approval
 - [ ] Evaluation set for assistant answers (golden questions + expected data)
