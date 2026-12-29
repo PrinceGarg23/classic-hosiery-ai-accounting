@@ -1,0 +1,38 @@
+/**
+ * Centralised frontend constants — no magic strings/numbers in components.
+ * API paths mirror the backend routes under /api/v1.
+ */
+export const API_BASE = "/api/v1";
+
+export const ApiPaths = {
+  health: `${API_BASE}/health`,
+  parties: `${API_BASE}/parties`,
+  items: `${API_BASE}/items`,
+  lowStockItems: `${API_BASE}/items/low-stock`,
+  entries: `${API_BASE}/entries`,
+  dashboardSummary: `${API_BASE}/dashboard/summary`,
+  assistantQuery: `${API_BASE}/assistant/query`,
+} as const;
+
+export const APP_NAME = "Classic Hosiery";
+export const APP_TAGLINE = "AI Accounting Assistant";
+
+/** Matches backend DEFAULT_LOW_STOCK_THRESHOLD. */
+export const LOW_STOCK_THRESHOLD = 50;
+
+export const AssistantPlaceholder =
+  "Poochho kuch bhi — jaise: is mahine sabse zyada kya bika?";
+
+export const Labels = {
+  stockValue: "Stock Value",
+  receivables: "Udhaar (Receivables)",
+  payables: "Payables",
+  salesToday: "Aaj ki Sale",
+  salesThisMonth: "Is Mahine ki Sale",
+  lowStock: "Low Stock Items",
+  askAssistant: "Assistant se poochho",
+  ask: "Poochho",
+  loading: "Load ho raha hai…",
+  backendOffline:
+    "Backend se connect nahi ho paya. Kya API chal rahi hai (uvicorn app.main:app)?",
+} as const;

@@ -1,0 +1,45 @@
+"""Ledger entry (bill) endpoints."""
+
+from fastapi import APIRouter, Depends, status
+
+from app.api.deps import get_entry_service
+from app.core.constants import EntryType
+from app.schemas.common import Pagination
+from app.schemas.entry import EntryCreate, EntryRead, PaymentCreate
+from app.services.entry_service import EntryService
+
+router = APIRouter()
+
+
+@router.post("", response_model=EntryRead, status_code=status.HTTP_201_CREATED)
+def create_entry(
+    payload: EntryCreate, service: EntryService = Depends(get_entry_service)
+) -> EntryRead:
+    """Create a sale/purchase bill; GST and stock are handled atomically."""
+    return service.create_entry(payload)  # type: ignore[return-value]
+
+
+@router.get("", response_model=list[EntryRead])
+def list_entries(
+    entry_type: EntryType | None = None,
+    pagination: Pagination = Depends(),
+    service: EntryService = Depends(get_entry_service),
+) -> list[EntryRead]:
+    """List bills, newest first, optionally filtered by type."""
+    return service.list_entries(entry_type, pagination.skip, pagination.limit)  # type: ignore[return-value]
+
+
+@router.get("/{entry_id}", response_model=EntryRead)
+def get_entry(entry_id: int, service: EntryService = Depends(get_entry_service)) -> EntryRead:
+    """Get one bill with its lines."""
+    return service.get_entry(entry_id)  # type: ignore[return-value]
+
+
+@router.post("/{entry_id}/payments", response_model=EntryRead)
+def record_payment(
+    entry_id: int,
+    payload: PaymentCreate,
+    service: EntryService = Depends(get_entry_service),
+) -> EntryRead:
+    """Record a payment against a bill."""
+    return service.record_payment(entry_id, payload.amount)  # type: ignore[return-value]

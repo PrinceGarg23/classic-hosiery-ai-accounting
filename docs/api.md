@@ -1,0 +1,100 @@
+# API reference
+
+Base URL (local): `http://localhost:8000` · Interactive docs: `/docs`
+
+All endpoints are versioned under `/api/v1`. List endpoints accept
+`?skip=0&limit=50` pagination. Errors return
+`{"detail": "<message>"}` with 404 (not found), 409 (conflict, e.g.
+duplicate SKU or insufficient stock) or 422 (validation).
+
+## Health
+
+| Method | Path          | Description              |
+|--------|---------------|--------------------------|
+| GET    | `/health`     | Liveness probe           |
+| GET    | `/api/v1/health` | Versioned liveness probe |
+
+## Parties
+
+| Method | Path                     | Description                          |
+|--------|--------------------------|--------------------------------------|
+| POST   | `/api/v1/parties`        | Create a customer/supplier           |
+| GET    | `/api/v1/parties`        | List parties (`?party_type=customer`)|
+| GET    | `/api/v1/parties/{id}`   | Get one party                        |
+| PATCH  | `/api/v1/parties/{id}`   | Update a party                       |
+| DELETE | `/api/v1/parties/{id}`   | Delete a party                       |
+
+Party fields: `name`, `party_type` (`customer` | `supplier` | `both`),
+`gstin` (optional, format-validated), `phone`, `city`, `state_code`
+(two digits, drives CGST/SGST vs IGST), `address`, `opening_balance`.
+
+## Items
+
+| Method | Path                   | Description                     |
+|--------|------------------------|---------------------------------|
+| POST   | `/api/v1/items`        | Create an item (unique `sku`)   |
+| GET    | `/api/v1/items`        | List items (`?category=socks`)  |
+| GET    | `/api/v1/items/{id}`   | Get one item                    |
+| PATCH  | `/api/v1/items/{id}`   | Update an item                  |
+| DELETE | `/api/v1/items/{id}`   | Delete an item                  |
+| GET    | `/api/v1/items/low-stock?threshold=50` | Items at/below threshold |
+
+Item fields: `sku`, `name`, `category`, `hsn_code`, `gst_rate` (percent),
+`unit` (e.g. `pair`, `dozen`, `piece`), `purchase_price`, `sale_price`,
+`stock_quantity`.
+
+## Ledger entries (sale / purchase bills)
+
+| Method | Path                     | Description                              |
+|--------|--------------------------|------------------------------------------|
+| POST   | `/api/v1/entries`        | Create a bill; adjusts stock, computes GST |
+| GET    | `/api/v1/entries`        | List bills (`?entry_type=sale`)          |
+| GET    | `/api/v1/entries/{id}`   | Get one bill with lines                  |
+| POST   | `/api/v1/entries/{id}/payments` | Record a payment against a bill   |
+
+Create-entry payload:
+
+```json
+{
+  "entry_type": "sale",
+  "party_id": 1,
+  "entry_date": "2026-12-29",
+  "invoice_number": "INV-1001",
+  "amount_paid": "0",
+  "lines": [
+    {"item_id": 1, "quantity": 100, "unit_price": "45.00"}
+  ]
+}
+```
+
+The response includes `subtotal`, `cgst_amount`, `sgst_amount`,
+`igst_amount`, `total_amount`, `balance_due` and `status`
+(`paid` | `partial` | `unpaid`). A sale that exceeds available stock is
+rejected with 409 and nothing is written.
+
+## Dashboard
+
+| Method | Path                          | Description                          |
+|--------|-------------------------------|--------------------------------------|
+| GET    | `/api/v1/dashboard/summary`   | Totals: parties, items, stock value, receivables, payables, sales today / this month, low-stock count |
+
+## Assistant
+
+| Method | Path                       | Description                        |
+|--------|----------------------------|------------------------------------|
+| POST   | `/api/v1/assistant/query`  | Natural-language question → answer |
+
+```json
+{"question": "is mahine sabse zyada kya bika?"}
+```
+
+```json
+{
+  "intent": "top_selling_item",
+  "answer": "Sabse zyada bika: Cotton Ankle Socks (Pack of 10) — 320 pair, ₹14,400.00 ki sale.",
+  "data": {"item_id": 1, "item_name": "...", "quantity_sold": 320, "revenue": "14400.00"}
+}
+```
+
+Supported intents (Phase 1, rule-based): `top_selling_item`, `low_stock`,
+`outstanding_dues`, `sales_summary`, `help`.
