@@ -71,6 +71,9 @@ class AssistantIntent(StrEnum):
     LOW_STOCK = "low_stock"
     OUTSTANDING_DUES = "outstanding_dues"
     SALES_SUMMARY = "sales_summary"
+    EXPENSES_SUMMARY = "expenses_summary"
+    PROFIT_SUMMARY = "profit_summary"
+    GST_PAYABLE = "gst_payable"
     HELP = "help"
 
 
@@ -198,6 +201,8 @@ class AuditEntity(StrEnum):
     SETTINGS = "settings"
     EXPENSE = "expense"
     PAYMENT = "payment"
+    PURCHASE_ORDER = "purchase_order"
+    NOTE = "note"
 
 
 class AdjustmentReason(StrEnum):
@@ -266,3 +271,25 @@ GSTR3B_CSV_FIELDS = [
 ]
 STATEMENT_TITLE = "PARTY STATEMENT"
 SEARCH_RESULT_LIMIT = 8
+
+# --- Inventory plus: purchase orders, notes, labels, daily closing -----------
+APP_VERSION = "0.5.0"
+LABEL_COPIES_DEFAULT = 1
+LABEL_COPIES_MAX = 100
+
+
+class PurchaseOrderStatus(StrEnum):
+    """Lifecycle of a purchase order to a supplier."""
+
+    DRAFT = "draft"
+    ORDERED = "ordered"
+    PARTIALLY_RECEIVED = "partially_received"
+    RECEIVED = "received"
+    CANCELLED = "cancelled"
+
+
+class NoteType(StrEnum):
+    """Credit note = sales return; debit note = purchase return."""
+
+    CREDIT = "credit"
+    DEBIT = "debit"

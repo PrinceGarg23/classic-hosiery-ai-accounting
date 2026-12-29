@@ -4,8 +4,9 @@ from datetime import date
 
 from fastapi import APIRouter, Depends, Query, Response
 
-from app.api.deps import get_invoice_service, get_report_service
+from app.api.deps import get_inventory_service, get_invoice_service, get_report_service
 from app.core.constants import CSV_MEDIA_TYPE, EntryType
+from app.schemas.inventory import DailyClosingReport
 from app.schemas.report import (
     Gstr1Report,
     Gstr3bReport,
@@ -16,6 +17,7 @@ from app.schemas.report import (
     ProfitReport,
     SalesByItemReport,
 )
+from app.services.inventory_service import InventoryService
 from app.services.invoice_service import InvoiceService
 from app.services.report_service import ReportService
 from app.utils.dates import month_start
@@ -117,6 +119,15 @@ def profit(
     """Monthly profit estimate: sales - COGS - expenses."""
     today = date.today()
     return service.profit(year or today.year, month or today.month)
+
+
+@router.get("/daily-closing", response_model=DailyClosingReport)
+def daily_closing(
+    closing_date: date | None = None,
+    service: InventoryService = Depends(get_inventory_service),
+) -> DailyClosingReport:
+    """Daily closing report with cash summary; defaults to today."""
+    return service.daily_closing(closing_date or date.today())
 
 
 @router.get("/party-statement/{party_id}", response_model=PartyStatement)

@@ -16,6 +16,7 @@ from app.api.v1 import (
     entries,
     expenses,
     health,
+    inventory,
     items,
     parties,
     payments,
@@ -59,3 +60,4 @@ api_router.include_router(
     payments.router, prefix="/payments", tags=["payments"], dependencies=protected
 )
 api_router.include_router(search.router, prefix="/search", tags=["search"], dependencies=protected)
+api_router.include_router(inventory.router, tags=["inventory"], dependencies=protected)

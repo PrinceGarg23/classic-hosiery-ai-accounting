@@ -17,6 +17,7 @@ from app.services.data_exchange_service import DataExchangeService
 from app.services.demo_service import DemoService
 from app.services.entry_service import EntryService
 from app.services.expense_service import ExpenseService
+from app.services.inventory_service import InventoryService
 from app.services.invoice_service import InvoiceService
 from app.services.item_service import ItemService
 from app.services.party_service import PartyService
@@ -129,6 +130,11 @@ def get_expense_service(db: Session = Depends(get_db)) -> ExpenseService:
 def get_payment_service(db: Session = Depends(get_db)) -> PaymentService:
     """Payments ledger service bound to the request session."""
     return PaymentService(db)
+
+
+def get_inventory_service(db: Session = Depends(get_db)) -> InventoryService:
+    """Purchase orders / notes / labels / daily closing service."""
+    return InventoryService(db)
 
 
 def get_search_service(db: Session = Depends(get_db)) -> SearchService:

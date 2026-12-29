@@ -2,7 +2,7 @@
 import { A11yLabels, NavLabels } from "../constants";
 import { Icon, type IconName } from "./Icon";
 export type AppView =
-  | "home" | "bills" | "parties" | "items" | "accounts" | "reports" | "settings";
+  | "home" | "bills" | "parties" | "items" | "accounts" | "reports" | "inventory" | "settings";
 const VIEWS: { view: AppView; label: string; icon: IconName }[] = [
   { view: "home", label: NavLabels.home, icon: "home" },
   { view: "bills", label: NavLabels.bills, icon: "invoice" },
@@ -10,6 +10,7 @@ const VIEWS: { view: AppView; label: string; icon: IconName }[] = [
   { view: "items", label: NavLabels.items, icon: "box" },
   { view: "accounts", label: NavLabels.accounts, icon: "accounts" },
   { view: "reports", label: NavLabels.reports, icon: "chart" },
+  { view: "inventory", label: NavLabels.inventory, icon: "box" },
   { view: "settings", label: NavLabels.settings, icon: "settings" },
 ];
 export function AppNav({ view, onChange }: { view: AppView; onChange: (v: AppView) => void }) {

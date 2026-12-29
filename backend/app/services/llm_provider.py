@@ -31,6 +31,9 @@ from app.core.constants import (
 logger = logging.getLogger(__name__)
 
 _INTENT_KEYWORDS: list[tuple[AssistantIntent, tuple[str, ...]]] = [
+    (AssistantIntent.GST_PAYABLE, ("gst", "tax payable", "gstr")),
+    (AssistantIntent.PROFIT_SUMMARY, ("profit", "munafa", "margin", "earnings")),
+    (AssistantIntent.EXPENSES_SUMMARY, ("expense", "expenses", "kharcha", "kharch", "spending")),
     (AssistantIntent.TOP_SELLING_ITEM, ("sabse zyada", "top selling", "best selling", "bika")),
     (AssistantIntent.OUTSTANDING_DUES, ("udhaar", "udhar", "dues", "baaki", "baki", "receivable")),
     (AssistantIntent.LOW_STOCK, ("low stock", "stock kam", "khatam", "reorder")),

@@ -33,13 +33,17 @@ export const ApiPaths = {
   gstr3b: `${API_BASE}/reports/gstr3b`,
   gstr3bCsv: `${API_BASE}/reports/gstr3b.csv`,
   profit: `${API_BASE}/reports/profit`,
+  purchaseOrders: `${API_BASE}/purchase-orders`,
+  notes: `${API_BASE}/notes`,
+  productLabels: `${API_BASE}/product-labels`,
+  dailyClosing: `${API_BASE}/reports/daily-closing`,
 } as const;
 
 export const APP_NAME = "Classic Hosiery";
 export const APP_TAGLINE = "AI Accounting Assistant";
 export const LOW_STOCK_THRESHOLD = 50;
 export const AssistantPlaceholder =
-  "Ask about sales, receivables, or low stock — e.g. What sold the most this month?";
+  "Ask about sales, expenses, profit, GST payable, or low stock.";
 
 export const Labels = {
   dashboard: "Dashboard",
@@ -71,7 +75,7 @@ export const invoicePdfPath = (entryId: number) =>
 
 export const NavLabels = {
   home: "Home", bills: "Invoices", parties: "Parties", items: "Products", reports: "Reports",
-  settings: "Settings", accounts: "Accounts",
+  settings: "Settings", accounts: "Accounts", inventory: "Inventory",
 } as const;
 
 export const ActionLabels = {
@@ -382,5 +386,61 @@ export const SearchLabels = {
   expenses: "Expenses",
   noResults: "No matches found.",
   shortcutsTitle: "Keyboard shortcuts",
-  shortcutsHint: "Ctrl/Cmd+K search · Alt+1–7 switch views · Esc close",
+  shortcutsHint: "Ctrl/Cmd+K search · Alt+1–8 switch views · Esc close",
+} as const;
+
+export const InventoryLabels = {
+  title: "Inventory Plus",
+  subtitle: "Purchase orders, returns, labels, and daily closing.",
+  purchaseOrders: "Purchase Orders",
+  purchaseOrdersHint: "Order from a supplier; receiving goods creates the purchase bill and adds stock.",
+  newOrder: "New Purchase Order",
+  supplier: "Supplier",
+  selectSupplier: "Select a supplier",
+  orderDate: "Order date",
+  reference: "Reference (optional)",
+  createOrder: "Create Order",
+  receive: "Receive Goods",
+  receiveHint: "Enter quantities received now. A purchase bill is created automatically.",
+  receiptInvoice: "Supplier invoice number (optional)",
+  confirmReceipt: "Confirm Receipt",
+  cancelOrder: "Cancel Order",
+  pending: "pending",
+  received: "received",
+  noOrders: "No purchase orders yet.",
+  notes: "Credit / Debit Notes",
+  notesHint: "Credit note for a sales return, debit note for a purchase return. Stock and balance adjust automatically.",
+  noteType: "Note type",
+  creditNote: "Credit Note (Sales Return)",
+  debitNote: "Debit Note (Purchase Return)",
+  bill: "Original bill",
+  selectBill: "Select a bill",
+  returnQuantity: "Return quantity",
+  reason: "Reason (optional)",
+  createNote: "Create Note",
+  noNotes: "No credit or debit notes yet.",
+  labels: "Barcode / SKU Labels",
+  labelsHint: "Choose copies per product, then print the label sheet.",
+  copies: "Copies",
+  printLabels: "Print Label Sheet",
+  dailyClosing: "Daily Closing",
+  dailyClosingHint: "Sales, purchases, receipts, payments, expenses, and net cash for the day.",
+  closingDate: "Closing date",
+  sales: "Sales",
+  purchases: "Purchases",
+  receipts: "Receipts",
+  payments: "Payments",
+  expenses: "Expenses",
+  cashIn: "Cash In",
+  cashOut: "Cash Out",
+  netCash: "Net Cash",
+  byMode: "Money movement by mode",
+  mode: "Mode",
+  moneyIn: "In",
+  moneyOut: "Out",
+  net: "Net",
+  statusLabels: {
+    draft: "Draft", ordered: "Ordered", partially_received: "Partially Received",
+    received: "Received", cancelled: "Cancelled",
+  } as Record<string, string>,
 } as const;

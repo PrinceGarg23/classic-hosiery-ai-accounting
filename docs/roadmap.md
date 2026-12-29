@@ -69,3 +69,13 @@ Built one focused hour a day. Each phase ships something usable.
 - [ ] GST return summaries (GSTR-1 style outward supplies report)
 - [ ] Mobile app (React Native) for shop-floor billing — the long-term
       Tally replacement
+
+## Phase 7.5 — Inventory plus
+
+- [x] Deployment guide for the free stack: Vercel + Render + Neon
+      (non-expiring) PostgreSQL, step-by-step for first deploy
+- [x] Product barcode/SKU label print sheet
+- [x] Purchase orders + goods receipt converting to a purchase bill
+- [x] Credit/debit notes (sales/purchase returns with GST reversal)
+- [x] Daily closing report with cash summary by payment mode
+- [x] Assistant intents: expenses, profit, GST payable
