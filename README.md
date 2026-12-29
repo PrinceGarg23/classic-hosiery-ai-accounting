@@ -1,1 +1,152 @@
-# classic-hosiery-ai-accounting
+# Classic Hosiery AI Accounting Assistant
+
+A full-stack accounting assistant for a wholesale hosiery business — parties,
+items, GST billing entries and stock, with a natural-language layer so the
+owner can ask *"is mahine sabse zyada kya bika?"* ("what sold the most this
+month?") and get an answer computed from structured data.
+
+> **Demo data only.** The seed data in this repository is fictional.
+> No real business data, customer details or secrets are included.
+
+## Why this project
+
+A real wholesale shop still runs on Tally and memory. This project is the
+foundation of a modern replacement: a clean REST API over a proper relational
+schema, GST-correct billing math, and an assistant layer on top — built one
+focused hour a day, in public.
+
+## Stack
+
+| Layer    | Technology                                             |
+|----------|--------------------------------------------------------|
+| Backend  | Python 3.12, FastAPI, SQLAlchemy 2.0, Pydantic v2      |
+| Database | PostgreSQL (SQLite for zero-setup local development)   |
+| Frontend | React + TypeScript (Vite)                              |
+| Tests    | pytest + FastAPI TestClient                            |
+| Tooling  | Ruff (lint/format), Docker Compose                     |
+
+## Architecture
+
+Layered, dependency-inverted backend — each layer only talks to the one
+below it:
+
+```
+HTTP request
+    │
+    ▼
+api/            FastAPI routers — validation, status codes, response shape
+    │
+    ▼
+services/       Business rules — GST breakup, stock movement, dues
+    │
+    ▼
+repositories/   Data access — the only layer that queries the database
+    │
+    ▼
+models/         SQLAlchemy ORM models (parties, items, ledger entries)
+```
+
+Cross-cutting concerns live in `core/` (settings, database session,
+exceptions, logging). Request/response contracts live in `schemas/`
+(Pydantic), kept separate from ORM models so the API can evolve
+independently of the database.
+
+See [`docs/architecture.md`](docs/architecture.md) for the full design and
+[`docs/api.md`](docs/api.md) for the endpoint reference. Interactive API
+docs are served at `/docs` (Swagger UI) when the backend is running.
+
+## Repository layout
+
+```
+.
+├── backend/
+│   ├── app/
+│   │   ├── api/v1/        # Route handlers (parties, items, entries, ...)
+│   │   ├── core/          # Settings, database, exceptions
+│   │   ├── models/        # SQLAlchemy ORM models
+│   │   ├── schemas/       # Pydantic request/response schemas
+│   │   ├── services/      # Business logic (GST, stock, assistant)
+│   │   ├── repositories/  # Database queries
+│   │   ├── main.py        # FastAPI application factory
+│   │   └── seed.py        # Dummy demo data loader
+│   ├── tests/             # pytest suite
+│   ├── Dockerfile
+│   ├── pyproject.toml
+│   └── requirements.txt
+├── frontend/              # React + TypeScript dashboard (Vite)
+├── docs/                  # Architecture, API reference, roadmap
+└── docker-compose.yml     # PostgreSQL + backend for local development
+```
+
+## Quick start (backend, zero setup)
+
+```bash
+cd backend
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+python -m app.seed            # load dummy demo data (SQLite by default)
+uvicorn app.main:app --reload
+```
+
+Then open <http://localhost:8000/docs>. All data routes need a login —
+the seed creates demo users (fictional, local only):
+
+| Email | Password | Role |
+|-------|----------|------|
+| admin@demo.example.com | admin-demo-123 | admin |
+| staff@demo.example.com | staff-demo-123 | staff |
+| accountant@demo.example.com | accountant-demo-123 | accountant |
+
+`POST /api/v1/auth/login` returns a JWT; send it as
+`Authorization: Bearer <token>`. Then try:
+
+- `GET /api/v1/dashboard/summary` — stock value, dues, today's sales
+- `POST /api/v1/assistant/query` with
+  `{"question": "is mahine sabse zyada kya bika?"}`
+- `GET /api/v1/entries/{id}/invoice.pdf` — GST tax invoice download
+
+Schema changes go through Alembic: `alembic upgrade head`
+(config in `backend/alembic.ini`, revisions in `backend/migrations/`).
+The assistant uses an LLM only when `LLM_PROVIDER=openai_compatible` and
+`LLM_API_KEY` are set in `.env`; otherwise it answers rule-based, offline.
+
+## Quick start (Docker + PostgreSQL)
+
+```bash
+docker compose up --build
+```
+
+The API is served on <http://localhost:8000>.
+
+## Tests
+
+```bash
+cd backend
+python -m pytest
+```
+
+## GST model
+
+Billing is GST-compliant only. Every item carries an HSN code and GST rate;
+every ledger entry stores the tax breakup. If the party's state matches the
+business state, tax is split into **CGST + SGST**; otherwise it is charged
+as **IGST**. Party GSTINs are format-validated on creation.
+
+## Roadmap
+
+- [x] Phase 1 — FastAPI + database CRUD: parties, items, entries, stock
+- [x] Phase 1 — GST breakup (CGST/SGST vs IGST), dashboard summary
+- [x] Phase 1 — Natural-language query endpoint (rule-based intent parser)
+- [x] Phase 2 — JWT auth with admin/staff/accountant roles, Alembic migrations
+- [x] Phase 2 — GST invoice PDF download, login-protected React dashboard
+- [x] Phase 2 — LLM-ready assistant provider (env key, rule-based fallback)
+- [ ] Phase 2 — Deployed public demo with dummy data
+- [ ] Phase 3 — Invoice draft generation, document-to-entry extraction
+      with human approval, evaluation set
+
+See [`docs/roadmap.md`](docs/roadmap.md) for detail.
+
+## Status
+
+🚧 In progress — built in public, one focused hour a day, by
+[Prince Garg](https://github.com/PrinceGarg23) with Chief as coding partner.

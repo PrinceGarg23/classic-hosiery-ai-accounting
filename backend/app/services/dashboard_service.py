@@ -1,0 +1,38 @@
+"""Dashboard aggregates."""
+
+from datetime import date
+
+from sqlalchemy.orm import Session
+
+from app.core.constants import DEFAULT_LOW_STOCK_THRESHOLD, EntryType
+from app.repositories.entry_repository import EntryRepository
+from app.repositories.item_repository import ItemRepository
+from app.repositories.party_repository import PartyRepository
+from app.schemas.dashboard import DashboardSummary
+from app.utils.dates import month_start
+from app.utils.money import to_money
+
+
+class DashboardService:
+    """Headline numbers for the shop dashboard."""
+
+    def __init__(self, db: Session) -> None:
+        self.parties = PartyRepository(db)
+        self.items = ItemRepository(db)
+        self.entries = EntryRepository(db)
+
+    def summary(self, today: date | None = None) -> DashboardSummary:
+        """Compute the dashboard summary as of ``today`` (default: now)."""
+        reference = today or date.today()
+        return DashboardSummary(
+            total_parties=self.parties.count(),
+            total_items=self.items.count(),
+            stock_value=to_money(self.items.total_stock_value()),
+            receivables=to_money(self.entries.outstanding(EntryType.SALE)),
+            payables=to_money(self.entries.outstanding(EntryType.PURCHASE)),
+            sales_today=to_money(self.entries.sales_between(reference, reference)),
+            sales_this_month=to_money(
+                self.entries.sales_between(month_start(reference), reference)
+            ),
+            low_stock_count=len(self.items.low_stock(DEFAULT_LOW_STOCK_THRESHOLD)),
+        )

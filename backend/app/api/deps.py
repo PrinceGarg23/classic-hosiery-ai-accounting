@@ -1,0 +1,84 @@
+"""Shared FastAPI dependencies (service factories + auth guards)."""
+
+from collections.abc import Callable
+
+from fastapi import Depends, HTTPException, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy.orm import Session
+
+from app.core.constants import UserRole
+from app.core.database import get_db
+from app.models.user import User
+from app.services.assistant_service import AssistantService
+from app.services.auth_service import AuthService
+from app.services.dashboard_service import DashboardService
+from app.services.entry_service import EntryService
+from app.services.invoice_service import InvoiceService
+from app.services.item_service import ItemService
+from app.services.party_service import PartyService
+
+
+def get_party_service(db: Session = Depends(get_db)) -> PartyService:
+    """Party service bound to the request session."""
+    return PartyService(db)
+
+
+def get_item_service(db: Session = Depends(get_db)) -> ItemService:
+    """Item service bound to the request session."""
+    return ItemService(db)
+
+
+def get_entry_service(db: Session = Depends(get_db)) -> EntryService:
+    """Entry service bound to the request session."""
+    return EntryService(db)
+
+
+def get_invoice_service(db: Session = Depends(get_db)) -> InvoiceService:
+    """Invoice PDF service bound to the request session."""
+    return InvoiceService(db)
+
+
+def get_dashboard_service(db: Session = Depends(get_db)) -> DashboardService:
+    """Dashboard service bound to the request session."""
+    return DashboardService(db)
+
+
+def get_assistant_service(db: Session = Depends(get_db)) -> AssistantService:
+    """Assistant service bound to the request session."""
+    return AssistantService(db)
+
+
+def get_auth_service(db: Session = Depends(get_db)) -> AuthService:
+    """Auth service bound to the request session."""
+    return AuthService(db)
+
+
+_bearer = HTTPBearer(auto_error=False)
+
+
+def get_current_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(_bearer),
+    service: AuthService = Depends(get_auth_service),
+) -> User:
+    """Require a valid bearer JWT; 401 otherwise."""
+    if credentials is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Not authenticated.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return service.user_from_token(credentials.credentials)
+
+
+def require_roles(*roles: UserRole) -> Callable[..., User]:
+    """Dependency factory: current user must hold one of ``roles``."""
+
+    def guard(user: User = Depends(get_current_user)) -> User:
+        if user.role not in roles:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Your role cannot perform this action.",
+            )
+        return user
+
+    return guard

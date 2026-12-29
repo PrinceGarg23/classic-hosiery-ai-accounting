@@ -1,0 +1,84 @@
+/**
+ * The only place that talks to the backend. Components call these
+ * functions; they never use fetch directly. The JWT (from login) is
+ * attached here so no component handles tokens itself.
+ */
+import { ApiPaths, StorageKeys, invoicePdfPath } from "../constants";
+import type {
+  AssistantAnswer,
+  DashboardSummary,
+  Entry,
+  TokenResponse,
+  User,
+} from "./types";
+
+export function getToken(): string | null {
+  return localStorage.getItem(StorageKeys.authToken);
+}
+
+export function setToken(token: string | null): void {
+  if (token) localStorage.setItem(StorageKeys.authToken, token);
+  else localStorage.removeItem(StorageKeys.authToken);
+}
+
+function authHeaders(): Record<string, string> {
+  const token = getToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(path, {
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    ...init,
+  });
+  if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as {
+      detail?: string;
+    } | null;
+    throw new Error(body?.detail ?? `Request failed: ${response.status}`);
+  }
+  return (await response.json()) as T;
+}
+
+export async function login(email: string, password: string): Promise<User> {
+  const result = await request<TokenResponse>(ApiPaths.login, {
+    method: "POST",
+    body: JSON.stringify({ email, password }),
+  });
+  setToken(result.access_token);
+  return result.user;
+}
+
+export function fetchMe(): Promise<User> {
+  return request<User>(ApiPaths.me);
+}
+
+export function fetchDashboardSummary(): Promise<DashboardSummary> {
+  return request<DashboardSummary>(ApiPaths.dashboardSummary);
+}
+
+export function fetchEntries(): Promise<Entry[]> {
+  return request<Entry[]>(ApiPaths.entries);
+}
+
+export function askAssistant(question: string): Promise<AssistantAnswer> {
+  return request<AssistantAnswer>(ApiPaths.assistantQuery, {
+    method: "POST",
+    body: JSON.stringify({ question }),
+  });
+}
+
+/** Download a bill's GST invoice PDF (auth header required, so no plain link). */
+export async function downloadInvoice(entry: Entry): Promise<void> {
+  const response = await fetch(invoicePdfPath(entry.id), {
+    headers: authHeaders(),
+  });
+  if (!response.ok) throw new Error(`Invoice failed: ${response.status}`);
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `invoice-${entry.invoice_number ?? entry.id}.pdf`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
