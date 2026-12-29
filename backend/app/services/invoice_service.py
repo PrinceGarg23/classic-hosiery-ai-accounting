@@ -25,6 +25,7 @@ from app.core.constants import (
     BRAND_ORANGE,
     DEFAULT_COUNTRY_CODE,
     INVOICE_TITLE,
+    STATEMENT_TITLE,
     WHATSAPP_SHARE_BASE_URL,
 )
 from app.core.exceptions import NotFoundError
@@ -194,3 +195,71 @@ class InvoiceService:
         story.append(Paragraph("This is a computer-generated invoice.", small))
         doc.build(story)
         return buffer.getvalue()
+
+    def statement_pdf(self, party_id: int) -> tuple[bytes, str]:
+        """Render a party statement (bills, payments, closing balance)."""
+        from app.services.report_service import ReportService
+
+        statement = ReportService(self.db).party_statement(party_id)
+        buffer = io.BytesIO()
+        doc = SimpleDocTemplate(buffer, pagesize=A4, topMargin=15 * mm, bottomMargin=15 * mm)
+        title = ParagraphStyle("stmt-title", fontSize=20, textColor=_NAVY, spaceAfter=2 * mm)
+        normal = ParagraphStyle("stmt-normal", fontSize=10, leading=14)
+        small = ParagraphStyle("stmt-small", fontSize=9, leading=12, textColor=colors.grey)
+        business_name, business_address, business_gstin = self._business_header()
+        story = [
+            Paragraph(business_name, title),
+            Paragraph(business_address, small),
+            Paragraph(f"GSTIN: {business_gstin}", small),
+            Spacer(1, 4 * mm),
+            Paragraph(f"<b>{STATEMENT_TITLE}</b>", normal),
+            Paragraph(
+                f"Party: {statement.party_name}"
+                + (
+                    f" &nbsp;|&nbsp; GSTIN: {statement.party_gstin}"
+                    if statement.party_gstin
+                    else ""
+                ),
+                normal,
+            ),
+            Spacer(1, 4 * mm),
+        ]
+        rows: list[list[str]] = [["Date", "Description", "Debit", "Credit", "Balance"]]
+        for row in statement.rows:
+            rows.append(
+                [
+                    row.row_date.isoformat(),
+                    row.description,
+                    format_inr(row.debit) if row.debit else "-",
+                    format_inr(row.credit) if row.credit else "-",
+                    format_inr(row.balance),
+                ]
+            )
+        table = Table(rows, repeatRows=1, hAlign="LEFT")
+        table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), _NAVY),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), _CREAM),
+                    ("LINEBELOW", (0, 0), (-1, 0), 2, _ORANGE),
+                    ("GRID", (0, 0), (-1, -1), 0.4, colors.lightgrey),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("ALIGN", (2, 0), (-1, -1), "RIGHT"),
+                ]
+            )
+        )
+        story.append(table)
+        story.append(Spacer(1, 5 * mm))
+        story.append(
+            Paragraph(
+                f"<b>Closing balance due: {format_inr(statement.closing_balance)}</b>",
+                normal,
+            )
+        )
+        story.append(Spacer(1, 6 * mm))
+        story.append(Paragraph("This is a computer-generated statement.", small))
+        doc.build(story)
+        filename = f"statement-{statement.party_name.replace(' ', '-').lower()}.pdf"
+        return buffer.getvalue(), filename

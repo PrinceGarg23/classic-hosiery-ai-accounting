@@ -14,10 +14,13 @@ from app.api.v1 import (
     dashboard,
     data,
     entries,
+    expenses,
     health,
     items,
     parties,
+    payments,
     reports,
+    search,
     settings,
 )
 
@@ -48,3 +51,11 @@ api_router.include_router(
     settings.router, prefix="/settings", tags=["settings"], dependencies=protected
 )
 api_router.include_router(audit.router, prefix="/audit", tags=["audit"], dependencies=protected)
+
+api_router.include_router(
+    expenses.router, prefix="/expenses", tags=["expenses"], dependencies=protected
+)
+api_router.include_router(
+    payments.router, prefix="/payments", tags=["payments"], dependencies=protected
+)
+api_router.include_router(search.router, prefix="/search", tags=["search"], dependencies=protected)

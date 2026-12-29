@@ -13,6 +13,8 @@ export interface DashboardSummary {
   sales_in_range: string;
   purchases_in_range: string;
   low_stock_count: number;
+  expenses_in_range: string;
+  expenses_this_month: string;
   low_stock_items: LowStockAlert[];
 }
 
@@ -199,4 +201,92 @@ export interface DemoResetResult {
   parties: number;
   items: number;
   entries: number;
+}
+
+export interface Expense {
+  id: number;
+  category: string;
+  expense_date: string;
+  amount: string;
+  payment_mode: string;
+  vendor_name: string | null;
+  notes: string | null;
+}
+
+export interface ExpenseSummary {
+  year: number;
+  month: number;
+  total_amount: string;
+  expense_count: number;
+  by_category: { category: string; amount: string; count: number }[];
+}
+
+export interface PaymentRow {
+  id: number;
+  entry_id: number;
+  party_id: number;
+  party_name: string;
+  entry_type: string;
+  invoice_number: string | null;
+  direction: "receipt" | "payment";
+  payment_date: string;
+  amount: string;
+  mode: string;
+  reference: string | null;
+  notes: string | null;
+}
+
+export interface PaymentLedger {
+  total_receipts: string;
+  total_payments: string;
+  net_movement: string;
+  rows: PaymentRow[];
+}
+
+export interface Gstr1Report {
+  year: number; month: number; invoice_count: number;
+  b2b_taxable_value: string; b2c_taxable_value: string;
+  total_taxable_value: string; total_tax: string; total_amount: string;
+  rows: {
+    entry_id: number; invoice_date: string; invoice_number: string | null;
+    party_name: string; party_gstin: string | null; supply_type: string;
+    place_of_supply: string; taxable_value: string; total_tax: string;
+    total_amount: string;
+  }[];
+  hsn_summary: { hsn_code: string; quantity: number; taxable_value: string; total_tax: string }[];
+}
+
+export interface Gstr3bReport {
+  year: number; month: number;
+  outward: { section: string; taxable_value: string; total_tax: string };
+  input_credit: { section: string; taxable_value: string; total_tax: string };
+  net_cgst_payable: string; net_sgst_payable: string;
+  net_igst_payable: string; net_tax_payable: string;
+}
+
+export interface ProfitReport {
+  year: number; month: number;
+  sales_taxable_value: string; cost_of_goods_sold: string;
+  gross_profit: string; total_expenses: string;
+  net_profit_estimate: string;
+  gross_margin_percent: string; net_margin_percent: string;
+}
+
+export interface PartyStatement {
+  party_id: number; party_name: string; party_type: string;
+  party_gstin: string | null; party_phone: string | null;
+  opening_balance: string; total_billed: string; total_paid: string;
+  closing_balance: string;
+  rows: { row_date: string; description: string; debit: string; credit: string; balance: string }[];
+}
+
+export interface OutstandingReminder {
+  party_id: number; party_name: string; outstanding_amount: string;
+  whatsapp_url: string; message: string; party_phone: string | null; note: string;
+}
+
+export interface SearchHit { kind: string; id: number; title: string; subtitle: string; }
+export interface GlobalSearchResult {
+  query: string; parties: SearchHit[]; items: SearchHit[];
+  entries: SearchHit[]; expenses: SearchHit[];
 }

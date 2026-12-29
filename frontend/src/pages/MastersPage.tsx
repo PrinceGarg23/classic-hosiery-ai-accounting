@@ -5,7 +5,8 @@ import {
 } from "../api/client";
 import type { Item, Party } from "../api/types";
 import {
-  ActionLabels, AdjustmentReasons, FormLabels, Labels, NavLabels, PartyTypes, StockLabels,
+  ActionLabels, AdjustmentReasons, FormLabels, Labels, NavLabels, PartyTypes,
+  ReportLabels, StockLabels,
 } from "../constants";
 import { formatCount, formatInr } from "../utils/format";
 import {
@@ -13,6 +14,7 @@ import {
   primaryButtonStyle, secondaryButtonStyle, sectionStyle, successStyle,
 } from "../components/formStyles";
 import { ItemForm, PartyForm } from "../components/MasterForms";
+import { PartyStatement } from "../components/PartyStatement";
 import { SkeletonList } from "../components/Skeleton";
 import { useToast } from "../components/Toast";
 
@@ -51,6 +53,7 @@ export function PartiesPage() {
   const [rows, setRows] = useState<Party[]>([]);
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<Party | null>(null);
+  const [statementParty, setStatementParty] = useState<Party | null>(null);
   const { message, error, act, setError } = useMessage();
   const [loading, setLoading] = useState(true);
   const load = useCallback(() => {
@@ -126,6 +129,8 @@ export function PartiesPage() {
                 </form>
               ) : (
                 <div className="card-actions">
+                  <button style={secondaryButtonStyle} onClick={() => setStatementParty(party)}>
+                    {ReportLabels.statement}</button>
                   <button style={secondaryButtonStyle} onClick={() => setEditing({ ...party })}>
                     {ActionLabels.edit}</button>
                   <button style={dangerButtonStyle} onClick={() => {
@@ -137,6 +142,9 @@ export function PartiesPage() {
           ))}
         </div>
       </section>
+      {statementParty && (
+        <PartyStatement party={statementParty} onClose={() => setStatementParty(null)} />
+      )}
     </>
   );
 }

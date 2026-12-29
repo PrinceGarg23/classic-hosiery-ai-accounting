@@ -53,7 +53,16 @@ Built one focused hour a day. Each phase ships something usable.
 - [x] Print-friendly invoice view + WhatsApp share link
 - [x] Demo-mode banner and admin demo-data reset
 
-## Phase 7 — Automation
+## Phase 7 — Accounts complete
+
+- [x] Expenses module with categories, monthly summary, dashboard widget
+- [x] Payments ledger (receipts/payments, party/date/mode filters)
+- [x] GSTR-1 register + GSTR-3B summary with CSV export
+- [x] Party statement PDF/print + WhatsApp outstanding reminder
+- [x] Monthly profit estimate (sales − COGS − expenses)
+- [x] Global search (Ctrl/Cmd+K) and desktop keyboard shortcuts
+
+## Phase 8 — Automation
 
 - [ ] Document/photo → draft entry extraction with human approval
 - [ ] Evaluation set for assistant answers (golden questions + expected data)

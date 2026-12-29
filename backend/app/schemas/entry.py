@@ -5,7 +5,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel, Field
 
-from app.core.constants import EntryType, PaymentStatus
+from app.core.constants import EntryType, PaymentMode, PaymentStatus
 from app.schemas.common import ORMModel
 
 
@@ -25,6 +25,9 @@ class EntryCreate(BaseModel):
     entry_date: date
     invoice_number: str | None = Field(default=None, max_length=64)
     amount_paid: Decimal = Field(default=Decimal("0.00"), ge=0)
+    payment_mode: PaymentMode = PaymentMode.CASH
+    payment_date: date | None = None
+    payment_reference: str | None = Field(default=None, max_length=100)
     notes: str | None = Field(default=None, max_length=500)
     lines: list[EntryLineCreate] = Field(min_length=1)
 
@@ -42,6 +45,10 @@ class PaymentCreate(BaseModel):
     """Payload for recording a payment against an existing bill."""
 
     amount: Decimal = Field(gt=0)
+    mode: PaymentMode = PaymentMode.CASH
+    payment_date: date | None = None
+    reference: str | None = Field(default=None, max_length=100)
+    notes: str | None = Field(default=None, max_length=500)
 
 
 class EntryLineRead(ORMModel):

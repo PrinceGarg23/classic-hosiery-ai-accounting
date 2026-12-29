@@ -40,6 +40,9 @@ class LedgerEntry(Base, TimestampMixin):
     lines: Mapped[list["EntryLine"]] = relationship(
         back_populates="entry", cascade="all, delete-orphan"
     )
+    payments: Mapped[list["Payment"]] = relationship(  # noqa: F821
+        back_populates="entry", cascade="all, delete-orphan"
+    )
 
     @property
     def balance_due(self) -> Decimal:
