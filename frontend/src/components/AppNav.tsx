@@ -1,13 +1,13 @@
-/** Mobile bottom nav + desktop top nav (CSS switches at 40rem). */
+/** Mobile bottom navigation + desktop top navigation. */
 import { NavLabels } from "../constants";
-
+import { Icon, type IconName } from "./Icon";
 export type AppView = "home" | "bills" | "parties" | "items" | "reports";
-const VIEWS: { view: AppView; label: string; icon: string }[] = [
-  { view: "home", label: NavLabels.home, icon: "⌂" },
-  { view: "bills", label: NavLabels.bills, icon: "🧾" },
-  { view: "parties", label: NavLabels.parties, icon: "👥" },
-  { view: "items", label: NavLabels.items, icon: "🧦" },
-  { view: "reports", label: NavLabels.reports, icon: "📊" },
+const VIEWS: { view: AppView; label: string; icon: IconName }[] = [
+  { view: "home", label: NavLabels.home, icon: "home" },
+  { view: "bills", label: NavLabels.bills, icon: "invoice" },
+  { view: "parties", label: NavLabels.parties, icon: "users" },
+  { view: "items", label: NavLabels.items, icon: "box" },
+  { view: "reports", label: NavLabels.reports, icon: "chart" },
 ];
 export function AppNav({ view, onChange }: { view: AppView; onChange: (v: AppView) => void }) {
   return (
@@ -20,7 +20,7 @@ export function AppNav({ view, onChange }: { view: AppView; onChange: (v: AppVie
       <nav className="bottom-nav" aria-label="Main">
         {VIEWS.map(({ view: v, label, icon }) => (
           <button key={v} aria-current={view === v ? "page" : undefined} onClick={() => onChange(v)}>
-            <span className="nav-icon" aria-hidden>{icon}</span>{label}
+            <span className="nav-icon" aria-hidden><Icon name={icon} size={21} /></span>{label}
           </button>
         ))}
       </nav>

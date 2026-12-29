@@ -103,8 +103,10 @@ def test_update_entry_notes_only(client, delhi_party, socks_item) -> None:
     bill = client.post(
         "/api/v1/entries", json=_sale_payload(delhi_party["id"], socks_item["id"], 10)
     ).json()
-    updated = client.patch(f"/api/v1/entries/{bill['id']}", json={"notes": "udhaar 15 din"}).json()
-    assert updated["notes"] == "udhaar 15 din"
+    updated = client.patch(
+        f"/api/v1/entries/{bill['id']}", json={"notes": "Payment due in 15 days"}
+    ).json()
+    assert updated["notes"] == "Payment due in 15 days"
     assert updated["total_amount"] == bill["total_amount"]
 
 

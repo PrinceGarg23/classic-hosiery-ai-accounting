@@ -30,7 +30,7 @@ def party_ledger(
     as_of: date | None = None,
     service: ReportService = Depends(get_report_service),
 ) -> PartyLedgerReport:
-    """Udhaar ageing per party (sale) or supplier dues ageing (purchase)."""
+    """Receivables ageing per party (sale) or supplier dues ageing (purchase)."""
     return service.party_ledger(entry_type, as_of)
 
 

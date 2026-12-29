@@ -1,4 +1,4 @@
-"""Report response schemas: GST summary, udhaar ageing, sales by item."""
+"""Report response schemas: GST summary, receivables ageing, sales by item."""
 
 from datetime import date
 from decimal import Decimal
@@ -55,7 +55,7 @@ class PartyLedgerRow(BaseModel):
 
 
 class PartyLedgerReport(BaseModel):
-    """Udhaar ageing across all parties with a balance, as of a date."""
+    """Receivables ageing across all parties with a balance, as of a date."""
 
     as_of: date
     entry_type: str

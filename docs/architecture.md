@@ -66,7 +66,7 @@ Pydantic schema layer.
 `POST /api/v1/assistant/query` accepts a plain-language question (English or
 Hinglish). Phase 1 uses a deterministic intent parser
 (`services/assistant_service.py`) mapping questions to structured queries:
-top-selling item, low stock, outstanding dues (udhaar), sales summary.
+top-selling item, low stock, outstanding dues (receivables), sales summary.
 Phase 2 replaces the parser with LLM tool-calling over the **same** service
 methods, so answers stay grounded in real numbers.
 

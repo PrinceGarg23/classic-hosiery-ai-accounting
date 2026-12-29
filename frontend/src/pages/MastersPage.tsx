@@ -1,60 +1,113 @@
-/** Party / item lists with search, edit and delete (mobile cards). */
+/** Parties and products: search, create, full inline edit forms, delete. */
 import { useCallback, useEffect, useState } from "react";
 import {
   deleteItem, deleteParty, fetchItems, fetchParties, updateItem, updateParty,
 } from "../api/client";
 import type { Item, Party } from "../api/types";
-import { ActionLabels, FormLabels, NavLabels } from "../constants";
+import { ActionLabels, FormLabels, Labels, NavLabels, PartyTypes } from "../constants";
 import { formatCount, formatInr } from "../utils/format";
 import {
-  dangerButtonStyle, errorStyle, headingStyle, inputStyle,
-  secondaryButtonStyle, sectionStyle, successStyle,
+  dangerButtonStyle, errorStyle, formGridStyle, headingStyle, inputStyle, labelStyle,
+  primaryButtonStyle, secondaryButtonStyle, sectionStyle, successStyle,
 } from "../components/formStyles";
 import { ItemForm, PartyForm } from "../components/MasterForms";
 
 function useMessage() {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  async function act(action: () => Promise<unknown>, reload: () => void) {
+  async function act(action: () => Promise<unknown>, reload: () => void): Promise<boolean> {
     setMessage(null); setError(null);
-    try { await action(); setMessage(FormLabels.saved); reload(); }
-    catch (err) { setError(err instanceof Error ? err.message : "Failed"); }
+    try { await action(); setMessage(FormLabels.saved); reload(); return true; }
+    catch (err) { setError(err instanceof Error ? err.message : Labels.saveFailed); return false; }
   }
-  return { message, error, act };
+  return { message, error, act, setError };
 }
+
+const partyTypeLabel = (t: Party["party_type"]) =>
+  t === "customer" ? FormLabels.customer : t === "supplier" ? FormLabels.supplier : FormLabels.both;
 
 export function PartiesPage() {
   const [rows, setRows] = useState<Party[]>([]);
   const [query, setQuery] = useState("");
-  const { message, error, act } = useMessage();
+  const [editing, setEditing] = useState<Party | null>(null);
+  const { message, error, act, setError } = useMessage();
   const load = useCallback(() => { fetchParties().then(setRows).catch(() => setRows([])); }, []);
   useEffect(load, [load]);
   const visible = rows.filter((p) =>
     `${p.name} ${p.city ?? ""} ${p.phone ?? ""}`.toLowerCase().includes(query.toLowerCase()));
+
+  async function saveEdit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!editing) return;
+    if (!editing.name.trim()) { setError(`${FormLabels.name}: ${Labels.requiredField}`); return; }
+    const ok = await act(() => updateParty(editing.id, {
+      name: editing.name.trim(), party_type: editing.party_type,
+      gstin: editing.gstin || null, city: editing.city || null,
+      state_code: editing.state_code, phone: editing.phone || null,
+    }), load);
+    if (ok) setEditing(null);
+  }
+
   return (
     <>
-      <PartyForm />
+      <PartyForm onSaved={load} />
       <section style={sectionStyle}>
         <h2 style={headingStyle}>{NavLabels.parties}</h2>
-        {message && <p style={successStyle}>{message}</p>}
-        {error && <p style={errorStyle}>{error}</p>}
+        {message && <p style={successStyle} role="status">{message}</p>}
+        {error && <p style={errorStyle} role="alert">{error}</p>}
         <input style={inputStyle} placeholder={ActionLabels.search} value={query}
-          onChange={(e) => setQuery(e.target.value)} />
-        {visible.length === 0 && <p>{ActionLabels.noResults}</p>}
+          aria-label={ActionLabels.search} onChange={(e) => setQuery(e.target.value)} />
+        {visible.length === 0 && (
+          <div className="empty-state" style={{ marginTop: "var(--space-md)" }}>
+            <span className="empty-icon">👥</span>{ActionLabels.noResults}
+          </div>
+        )}
         <div className="card-list" style={{ marginTop: "var(--space-md)" }}>
           {visible.map((party) => (
             <article key={party.id} className="list-card">
               <strong>{party.name}</strong>
-              <span>{party.party_type}{party.city ? ` · ${party.city}` : ""}{party.phone ? ` · ${party.phone}` : ""}</span>
-              <div className="card-actions">
-                <button style={secondaryButtonStyle} onClick={() => {
-                  const name = window.prompt(FormLabels.name, party.name);
-                  if (name) void act(() => updateParty(party.id, { name }), load);
-                }}>{ActionLabels.edit}</button>
-                <button style={dangerButtonStyle} onClick={() => {
-                  if (window.confirm(ActionLabels.confirmDelete)) void act(() => deleteParty(party.id), load);
-                }}>{ActionLabels.delete}</button>
-              </div>
+              <span>
+                <span className="badge">{partyTypeLabel(party.party_type)}</span>
+                {party.city ? ` ${party.city}` : ""}{party.phone ? ` · ${party.phone}` : ""}
+                {party.gstin ? ` · GSTIN ${party.gstin}` : ""}
+              </span>
+              {editing?.id === party.id ? (
+                <form style={formGridStyle} onSubmit={saveEdit} aria-label={FormLabels.editParty}>
+                  <label style={labelStyle}>{FormLabels.name}
+                    <input style={inputStyle} required value={editing.name}
+                      onChange={(e) => setEditing({ ...editing, name: e.target.value })} /></label>
+                  <label style={labelStyle}>{FormLabels.partyType}
+                    <select style={inputStyle} value={editing.party_type}
+                      onChange={(e) => setEditing({ ...editing, party_type: e.target.value as Party["party_type"] })}>
+                      <option value={PartyTypes[0]}>{FormLabels.customer}</option>
+                      <option value={PartyTypes[1]}>{FormLabels.supplier}</option>
+                      <option value={PartyTypes[2]}>{FormLabels.both}</option>
+                    </select></label>
+                  <label style={labelStyle}>{FormLabels.gstin}
+                    <input style={inputStyle} value={editing.gstin ?? ""}
+                      onChange={(e) => setEditing({ ...editing, gstin: e.target.value })} /></label>
+                  <label style={labelStyle}>{FormLabels.city}
+                    <input style={inputStyle} value={editing.city ?? ""}
+                      onChange={(e) => setEditing({ ...editing, city: e.target.value })} /></label>
+                  <label style={labelStyle}>{FormLabels.stateCode}
+                    <input style={inputStyle} required maxLength={2} value={editing.state_code}
+                      onChange={(e) => setEditing({ ...editing, state_code: e.target.value })} /></label>
+                  <label style={labelStyle}>{FormLabels.phone}
+                    <input style={inputStyle} value={editing.phone ?? ""}
+                      onChange={(e) => setEditing({ ...editing, phone: e.target.value })} /></label>
+                  <button type="submit" style={primaryButtonStyle}>{ActionLabels.saveChanges}</button>
+                  <button type="button" style={secondaryButtonStyle} onClick={() => setEditing(null)}>
+                    {ActionLabels.cancel}</button>
+                </form>
+              ) : (
+                <div className="card-actions">
+                  <button style={secondaryButtonStyle} onClick={() => setEditing({ ...party })}>
+                    {ActionLabels.edit}</button>
+                  <button style={dangerButtonStyle} onClick={() => {
+                    if (window.confirm(ActionLabels.confirmDelete)) void act(() => deleteParty(party.id), load);
+                  }}>{ActionLabels.delete}</button>
+                </div>
+              )}
             </article>
           ))}
         </div>
@@ -66,36 +119,89 @@ export function PartiesPage() {
 export function ItemsPage() {
   const [rows, setRows] = useState<Item[]>([]);
   const [query, setQuery] = useState("");
-  const { message, error, act } = useMessage();
+  const [editing, setEditing] = useState<Item | null>(null);
+  const { message, error, act, setError } = useMessage();
   const load = useCallback(() => { fetchItems().then(setRows).catch(() => setRows([])); }, []);
   useEffect(load, [load]);
   const visible = rows.filter((i) =>
     `${i.name} ${i.sku} ${i.category}`.toLowerCase().includes(query.toLowerCase()));
+
+  async function saveEdit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!editing) return;
+    if (!editing.name.trim() || !editing.sku.trim()) {
+      setError(`${FormLabels.name} / ${FormLabels.sku}: ${Labels.requiredField}`); return;
+    }
+    if (Number(editing.sale_price) < 0 || Number(editing.purchase_price) < 0) {
+      setError(Labels.invalidAmount); return;
+    }
+    const ok = await act(() => updateItem(editing.id, {
+      sku: editing.sku.trim(), name: editing.name.trim(), category: editing.category,
+      hsn_code: editing.hsn_code, gst_rate: editing.gst_rate, unit: editing.unit,
+      purchase_price: editing.purchase_price, sale_price: editing.sale_price,
+    }), load);
+    if (ok) setEditing(null);
+  }
+
   return (
     <>
-      <ItemForm />
+      <ItemForm onSaved={load} />
       <section style={sectionStyle}>
         <h2 style={headingStyle}>{NavLabels.items}</h2>
-        {message && <p style={successStyle}>{message}</p>}
-        {error && <p style={errorStyle}>{error}</p>}
+        {message && <p style={successStyle} role="status">{message}</p>}
+        {error && <p style={errorStyle} role="alert">{error}</p>}
         <input style={inputStyle} placeholder={ActionLabels.search} value={query}
-          onChange={(e) => setQuery(e.target.value)} />
-        {visible.length === 0 && <p>{ActionLabels.noResults}</p>}
+          aria-label={ActionLabels.search} onChange={(e) => setQuery(e.target.value)} />
+        {visible.length === 0 && (
+          <div className="empty-state" style={{ marginTop: "var(--space-md)" }}>
+            <span className="empty-icon">🧦</span>{ActionLabels.noResults}
+          </div>
+        )}
         <div className="card-list" style={{ marginTop: "var(--space-md)" }}>
           {visible.map((item) => (
             <article key={item.id} className="list-card">
-              <strong>{item.name} ({item.sku})</strong>
+              <strong>{item.name} <span className="badge">{item.sku}</span></strong>
               <span>{item.category} · {ActionLabels.stock}: {formatCount(item.stock_quantity)} {item.unit}</span>
-              <span>Sale {formatInr(item.sale_price)} · Purchase {formatInr(item.purchase_price)} · GST {item.gst_rate}%</span>
-              <div className="card-actions">
-                <button style={secondaryButtonStyle} onClick={() => {
-                  const price = window.prompt(FormLabels.salePrice, item.sale_price);
-                  if (price) void act(() => updateItem(item.id, { sale_price: price }), load);
-                }}>{ActionLabels.edit}</button>
-                <button style={dangerButtonStyle} onClick={() => {
-                  if (window.confirm(ActionLabels.confirmDelete)) void act(() => deleteItem(item.id), load);
-                }}>{ActionLabels.delete}</button>
-              </div>
+              <span>{FormLabels.salePrice}: {formatInr(item.sale_price)} · {FormLabels.purchasePrice}: {formatInr(item.purchase_price)} · GST {item.gst_rate}%</span>
+              {editing?.id === item.id ? (
+                <form style={formGridStyle} onSubmit={saveEdit} aria-label={FormLabels.editItem}>
+                  <label style={labelStyle}>{FormLabels.name}
+                    <input style={inputStyle} required value={editing.name}
+                      onChange={(e) => setEditing({ ...editing, name: e.target.value })} /></label>
+                  <label style={labelStyle}>{FormLabels.sku}
+                    <input style={inputStyle} required value={editing.sku}
+                      onChange={(e) => setEditing({ ...editing, sku: e.target.value })} /></label>
+                  <label style={labelStyle}>{FormLabels.category}
+                    <input style={inputStyle} required value={editing.category}
+                      onChange={(e) => setEditing({ ...editing, category: e.target.value })} /></label>
+                  <label style={labelStyle}>{FormLabels.hsn}
+                    <input style={inputStyle} required value={editing.hsn_code}
+                      onChange={(e) => setEditing({ ...editing, hsn_code: e.target.value })} /></label>
+                  <label style={labelStyle}>{FormLabels.gstRate}
+                    <input style={inputStyle} type="number" min="0" max="28" step="0.01" value={editing.gst_rate}
+                      onChange={(e) => setEditing({ ...editing, gst_rate: e.target.value })} /></label>
+                  <label style={labelStyle}>{FormLabels.unit}
+                    <input style={inputStyle} value={editing.unit}
+                      onChange={(e) => setEditing({ ...editing, unit: e.target.value })} /></label>
+                  <label style={labelStyle}>{FormLabels.purchasePrice}
+                    <input style={inputStyle} type="number" min="0" step="0.01" value={editing.purchase_price}
+                      onChange={(e) => setEditing({ ...editing, purchase_price: e.target.value })} /></label>
+                  <label style={labelStyle}>{FormLabels.salePrice}
+                    <input style={inputStyle} type="number" min="0" step="0.01" value={editing.sale_price}
+                      onChange={(e) => setEditing({ ...editing, sale_price: e.target.value })} /></label>
+                  <button type="submit" style={primaryButtonStyle}>{ActionLabels.saveChanges}</button>
+                  <button type="button" style={secondaryButtonStyle} onClick={() => setEditing(null)}>
+                    {ActionLabels.cancel}</button>
+                </form>
+              ) : (
+                <div className="card-actions">
+                  <button style={secondaryButtonStyle} onClick={() => setEditing({ ...item })}>
+                    {ActionLabels.edit}</button>
+                  <button style={dangerButtonStyle} onClick={() => {
+                    if (window.confirm(ActionLabels.confirmDelete)) void act(() => deleteItem(item.id), load);
+                  }}>{ActionLabels.delete}</button>
+                </div>
+              )}
             </article>
           ))}
         </div>

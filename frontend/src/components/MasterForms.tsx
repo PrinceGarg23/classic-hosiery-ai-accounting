@@ -1,8 +1,8 @@
-/** New party + new item creation forms (prototype gaps, now covered). */
+/** Create-party and create-product forms with inline validation. */
 import { useState } from "react";
 import { createItem, createParty } from "../api/client";
 import {
-  DefaultGstRate,
+  DefaultGstRate, Labels,
   DefaultStateCode,
   DefaultUnit,
   FormLabels,
@@ -19,7 +19,7 @@ import {
   successStyle,
 } from "./formStyles";
 
-function useFormMessage() {
+function useFormMessage(onSaved?: () => void) {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   async function run(action: () => Promise<unknown>) {
@@ -28,21 +28,22 @@ function useFormMessage() {
     try {
       await action();
       setMessage(FormLabels.saved);
+      onSaved?.();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Save failed");
+      setError(err instanceof Error ? err.message : Labels.saveFailed);
     }
   }
   return { message, error, run };
 }
 
-export function PartyForm() {
+export function PartyForm({ onSaved }: { onSaved?: () => void }) {
   const [name, setName] = useState("");
   const [partyType, setPartyType] = useState<string>(PartyTypes[0]);
   const [gstin, setGstin] = useState("");
   const [city, setCity] = useState("");
   const [stateCode, setStateCode] = useState(DefaultStateCode);
   const [phone, setPhone] = useState("");
-  const { message, error, run } = useFormMessage();
+  const { message, error, run } = useFormMessage(onSaved);
 
   return (
     <section style={sectionStyle}>
@@ -99,7 +100,7 @@ export function PartyForm() {
   );
 }
 
-export function ItemForm() {
+export function ItemForm({ onSaved }: { onSaved?: () => void }) {
   const [sku, setSku] = useState("");
   const [name, setName] = useState("");
   const [category, setCategory] = useState("");
@@ -109,7 +110,7 @@ export function ItemForm() {
   const [purchasePrice, setPurchasePrice] = useState("");
   const [salePrice, setSalePrice] = useState("");
   const [stock, setStock] = useState("0");
-  const { message, error, run } = useFormMessage();
+  const { message, error, run } = useFormMessage(onSaved);
 
   return (
     <section style={sectionStyle}>

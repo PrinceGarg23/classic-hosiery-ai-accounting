@@ -1,10 +1,9 @@
-# GitHub Actions CI (add karna baaki hai)
+# GitHub Actions CI
 
-Chief ke GitHub App access ko `workflows` permission nahi hai, isliye
-`.github/workflows/ci.yml` push nahi ho paya (403). Prince, tum ek minute me
-add kar sakte ho: GitHub repo → Actions tab → "set up a workflow yourself"
-→ file ka naam `ci.yml` → neeche wala poora content paste → commit
-(`chief/phase-3` branch par ya main par).
+The workflow below runs backend tests/linting and the frontend build.
+To enable it, add it as `.github/workflows/ci.yml` in the repository
+(GitHub → Actions → "set up a workflow yourself"), paste the content,
+and commit.
 
 ```yaml
 name: CI
