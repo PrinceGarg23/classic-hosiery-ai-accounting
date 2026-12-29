@@ -23,9 +23,9 @@ nahi kiya gaya. Jab Prince bole, neeche wale steps se live hoga.
 
 1. Vercel → New Project → repo import karo, **Root Directory = `frontend`**.
 2. Environment variable: `VITE_API_BASE_URL=https://<api>.onrender.com`
-   (note: abhi frontend relative `/api/v1` paths use karta hai; deploy se
-   pehle `frontend/src/constants/index.ts` me `API_BASE` ko is env var se
-   jodna hoga — ye chhota change deploy wale din karenge).
+   (Phase 4 se wired hai — `frontend/src/constants/index.ts` ka `API_BASE`
+   is env var ko padhta hai; local dev me unset rakho, Vite proxy chalega.
+   Sample: `frontend/.env.example`).
 3. Deploy ke baad Vercel URL ko backend ke `CORS_ORIGINS` me daalo.
 
 ## Environment variable checklist

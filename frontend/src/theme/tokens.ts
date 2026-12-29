@@ -47,5 +47,9 @@ export const typography = {
   weightBold: 700,
 } as const;
 
-export const theme = { colors, spacing, radii, typography } as const;
+export const breakpoints = { mobile: "40rem", tablet: "64rem" } as const;
+/** Minimum touch target (WCAG / Apple HIG) — every button/input. */
+export const touchTarget = "2.75rem"; // 44px
+export const layout = { maxWidth: "72rem", bottomNavHeight: "4rem" } as const;
+export const theme = { colors, spacing, radii, typography, breakpoints, touchTarget, layout } as const;
 export type Theme = typeof theme;

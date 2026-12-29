@@ -2,7 +2,13 @@
  * Centralised frontend constants — no magic strings/numbers in components.
  * API paths mirror the backend routes under /api/v1.
  */
-export const API_BASE = "/api/v1";
+/**
+ * API base: local dev uses the Vite proxy (relative /api/v1).
+ * Deployed builds set VITE_API_BASE_URL to the backend origin
+ * (e.g. https://api.example.com) — see frontend/.env.example.
+ */
+const envBase = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, "");
+export const API_BASE = envBase ? `${envBase}/api/v1` : "/api/v1";
 
 export const ApiPaths = {
   health: `${API_BASE}/health`,
@@ -45,6 +51,16 @@ export const Labels = {
 export const invoicePdfPath = (entryId: number) =>
   `${ApiPaths.entries}/${entryId}/invoice.pdf`;
 
+export const NavLabels = {
+  home: "Home", bills: "Bills", parties: "Parties", items: "Items", reports: "Reports",
+} as const;
+export const ActionLabels = {
+  search: "Search karo…", edit: "Edit", delete: "Delete", cancel: "Cancel",
+  details: "Details", recordPayment: "Payment lo", paymentAmount: "Payment amount (₹)",
+  balanceDue: "Balance due", paid: "Paid", total: "Total", stock: "Stock",
+  confirmDelete: "Pakka delete karein? Ye wapas nahi aayega.",
+  noResults: "Kuch nahi mila.", notes: "Notes",
+} as const;
 export const StorageKeys = { authToken: "ch_auth_token" } as const;
 
 export const AuthLabels = {

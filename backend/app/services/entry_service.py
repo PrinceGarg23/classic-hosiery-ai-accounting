@@ -16,7 +16,7 @@ from app.models.entry import EntryLine, LedgerEntry
 from app.repositories.entry_repository import EntryRepository
 from app.repositories.item_repository import ItemRepository
 from app.repositories.party_repository import PartyRepository
-from app.schemas.entry import EntryCreate
+from app.schemas.entry import EntryCreate, EntryUpdate
 from app.services.gst_service import compute_gst
 from app.utils.money import to_money
 
@@ -107,6 +107,31 @@ class EntryService:
     ) -> list[LedgerEntry]:
         """List bills, newest first."""
         return self.entries.list_entries(entry_type, skip, limit)
+
+    def update_entry(self, entry_id: int, payload: EntryUpdate) -> LedgerEntry:
+        """Edit invoice number / notes only (see EntryUpdate)."""
+        entry = self.get_entry(entry_id)
+        data = payload.model_dump(exclude_unset=True)
+        for field, value in data.items():
+            setattr(entry, field, value)
+        self.db.commit()
+        return self.get_entry(entry_id)
+
+    def delete_entry(self, entry_id: int) -> None:
+        """Delete a bill and reverse its stock movement atomically."""
+        entry = self.get_entry(entry_id)
+        for line in entry.lines:
+            item = self.items.get_by_id(line.item_id)
+            if item is None:
+                continue
+            if entry.entry_type == EntryType.SALE:
+                item.stock_quantity += line.quantity
+            else:
+                if item.stock_quantity < line.quantity:
+                    raise ConflictError(f"Cannot delete: {item.name} stock already sold onward")
+                item.stock_quantity -= line.quantity
+        self.db.delete(entry)
+        self.db.commit()
 
     def record_payment(self, entry_id: int, amount: Decimal) -> LedgerEntry:
         """Record a payment against a bill; overpayment is rejected."""

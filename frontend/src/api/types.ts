@@ -43,6 +43,10 @@ export interface TokenResponse {
   user: User;
 }
 
+export interface EntryLine {
+  id: number; item_id: number; quantity: number;
+  unit_price: string; gst_rate: string; line_total: string;
+}
 export interface Entry {
   id: number;
   entry_type: "sale" | "purchase";
@@ -53,6 +57,8 @@ export interface Entry {
   amount_paid: string;
   balance_due: string;
   status: "paid" | "partial" | "unpaid";
+  subtotal: string; cgst_amount: string; sgst_amount: string;
+  igst_amount: string; notes: string | null; lines: EntryLine[];
 }
 
 export interface Party {
@@ -62,6 +68,7 @@ export interface Party {
   gstin: string | null;
   city: string | null;
   state_code: string;
+  phone: string | null;
 }
 
 export interface Item {
@@ -72,6 +79,7 @@ export interface Item {
   stock_quantity: number;
   purchase_price: string;
   sale_price: string;
+  hsn_code: string; gst_rate: string; unit: string;
 }
 
 export interface GstSummaryRow {

@@ -16,7 +16,8 @@ export function StatCard({ label, value, accent = false }: StatCardProps) {
         border: "1px solid var(--color-border)",
         borderTop: `4px solid ${accent ? "var(--color-orange)" : "var(--color-navy)"}`,
         borderRadius: "var(--radius-md)",
-        padding: "var(--space-lg)",
+        padding: "var(--space-md)",
+        minWidth: 0,
       }}
     >
       <div style={{ color: "var(--color-text-muted)", fontSize: "0.875rem" }}>
@@ -25,7 +26,8 @@ export function StatCard({ label, value, accent = false }: StatCardProps) {
       <div
         style={{
           color: "var(--color-navy)",
-          fontSize: "1.75rem",
+          fontSize: "clamp(1.125rem, 5vw, 1.75rem)",
+          overflowWrap: "anywhere",
           fontWeight: 700,
           marginTop: "var(--space-xs)",
         }}

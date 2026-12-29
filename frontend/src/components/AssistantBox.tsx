@@ -31,12 +31,12 @@ export function AssistantBox() {
       style={{
         background: "var(--color-navy)",
         borderRadius: "var(--radius-lg)",
-        padding: "var(--space-lg)",
+        padding: "var(--space-md)",
         color: "var(--color-cream)",
       }}
     >
       <h2 style={{ marginTop: 0 }}>{Labels.askAssistant}</h2>
-      <div style={{ display: "flex", gap: "var(--space-sm)" }}>
+      <div className="assistant-row">
         <input
           value={question}
           onChange={(event) => setQuestion(event.target.value)}
