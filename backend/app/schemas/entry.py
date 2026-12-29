@@ -29,6 +29,15 @@ class EntryCreate(BaseModel):
     lines: list[EntryLineCreate] = Field(min_length=1)
 
 
+class EntryUpdate(BaseModel):
+    """Safe edits only: invoice number / notes. Amounts and lines are
+    immutable so GST and stock always reconcile — delete + recreate
+    the bill to change them."""
+
+    invoice_number: str | None = Field(default=None, max_length=64)
+    notes: str | None = Field(default=None, max_length=500)
+
+
 class PaymentCreate(BaseModel):
     """Payload for recording a payment against an existing bill."""
 

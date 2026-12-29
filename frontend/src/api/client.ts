@@ -117,6 +117,36 @@ export function createEntry(payload: Record<string, unknown>): Promise<Entry> {
   });
 }
 
+export function fetchEntry(id: number): Promise<Entry> {
+  return request<Entry>(`${ApiPaths.entries}/${id}`);
+}
+export function recordPayment(id: number, amount: string): Promise<Entry> {
+  return request<Entry>(`${ApiPaths.entries}/${id}/payments`, {
+    method: "POST", body: JSON.stringify({ amount }),
+  });
+}
+export function updateEntry(id: number, payload: Record<string, unknown>): Promise<Entry> {
+  return request<Entry>(`${ApiPaths.entries}/${id}`, {
+    method: "PATCH", body: JSON.stringify(payload),
+  });
+}
+async function remove(path: string): Promise<void> {
+  const response = await fetch(path, { method: "DELETE", headers: authHeaders() });
+  if (!response.ok) throw new Error(`Delete failed: ${response.status}`);
+}
+export const deleteEntry = (id: number) => remove(`${ApiPaths.entries}/${id}`);
+export const deleteParty = (id: number) => remove(`${ApiPaths.parties}/${id}`);
+export const deleteItem = (id: number) => remove(`${ApiPaths.items}/${id}`);
+export function updateParty(id: number, payload: Record<string, unknown>): Promise<Party> {
+  return request<Party>(`${ApiPaths.parties}/${id}`, {
+    method: "PATCH", body: JSON.stringify(payload),
+  });
+}
+export function updateItem(id: number, payload: Record<string, unknown>): Promise<Item> {
+  return request<Item>(`${ApiPaths.items}/${id}`, {
+    method: "PATCH", body: JSON.stringify(payload),
+  });
+}
 export function fetchGstSummary(): Promise<GstSummary> {
   return request<GstSummary>(ApiPaths.gstSummary);
 }

@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, Response, status
 from app.api.deps import get_entry_service, get_invoice_service
 from app.core.constants import EntryType
 from app.schemas.common import Pagination
-from app.schemas.entry import EntryCreate, EntryRead, PaymentCreate
+from app.schemas.entry import EntryCreate, EntryRead, EntryUpdate, PaymentCreate
 from app.services.entry_service import EntryService
 from app.services.invoice_service import InvoiceService
 
@@ -34,6 +34,21 @@ def list_entries(
 def get_entry(entry_id: int, service: EntryService = Depends(get_entry_service)) -> EntryRead:
     """Get one bill with its lines."""
     return service.get_entry(entry_id)  # type: ignore[return-value]
+
+
+@router.patch("/{entry_id}", response_model=EntryRead)
+def update_entry(
+    entry_id: int, payload: EntryUpdate, service: EntryService = Depends(get_entry_service)
+) -> EntryRead:
+    """Edit invoice number / notes (amounts stay immutable)."""
+    return service.update_entry(entry_id, payload)  # type: ignore[return-value]
+
+
+@router.delete("/{entry_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_entry(entry_id: int, service: EntryService = Depends(get_entry_service)) -> Response:
+    """Delete a bill; stock movement is reversed."""
+    service.delete_entry(entry_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.post("/{entry_id}/payments", response_model=EntryRead)

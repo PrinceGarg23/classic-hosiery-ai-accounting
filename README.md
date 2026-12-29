@@ -163,3 +163,15 @@ _Screenshots coming soon — dashboard, entry form aur reports section._
 
 🚧 In progress — built in public, one focused hour a day, by
 [Prince Garg](https://github.com/PrinceGarg23) with Chief as coding partner.
+
+## Phase 4 — phone-first
+
+- Mobile-first responsive UI: bottom navigation on phones, top nav on
+  desktop, bill/party/item/report lists as cards, 44px touch targets,
+  no horizontal scroll at 360px.
+- PWA: installable (`manifest.webmanifest` + service worker offline
+  shell; API data is never cached).
+- Payment recording, party/item search, bill detail, edit/delete with
+  confirmation. Bill amounts stay immutable; deleting a bill reverses
+  its stock movement.
+- `VITE_API_BASE_URL` deploy wiring (see `docs/deployment.md`).

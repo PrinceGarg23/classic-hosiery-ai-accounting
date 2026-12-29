@@ -1,38 +1,61 @@
-/* Global styles. Values come from theme/tokens.ts — keep in sync.
-   Components use these CSS custom properties, never raw hex/px values. */
+/* Global styles + mobile-first responsive layout.
+   Values come from theme/tokens.ts — keep in sync.
+   Phone-first: base styles target 360-390px, wider screens enhance. */
 :root {
-  --color-navy: #14213d;
-  --color-navy-light: #1f3358;
-  --color-orange: #f59e0b;
-  --color-orange-dark: #d97706;
-  --color-cream: #faf6ef;
-  --color-surface: #ffffff;
-  --color-text: #1a1a1a;
-  --color-text-muted: #6b7280;
-  --color-border: #e5e0d5;
-  --color-success: #15803d;
-  --color-danger: #b91c1c;
-
-  --space-xs: 0.25rem;
-  --space-sm: 0.5rem;
-  --space-md: 1rem;
-  --space-lg: 1.5rem;
-  --space-xl: 2rem;
-
-  --radius-sm: 0.375rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
-
+  --color-navy: #14213d; --color-navy-light: #1f3358;
+  --color-orange: #f59e0b; --color-orange-dark: #d97706;
+  --color-cream: #faf6ef; --color-surface: #ffffff;
+  --color-text: #1a1a1a; --color-text-muted: #6b7280;
+  --color-border: #e5e0d5; --color-success: #15803d; --color-danger: #b91c1c;
+  --space-xs: 0.25rem; --space-sm: 0.5rem; --space-md: 1rem;
+  --space-lg: 1.5rem; --space-xl: 2rem;
+  --radius-sm: 0.375rem; --radius-md: 0.75rem; --radius-lg: 1rem;
   --font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --touch-target: 2.75rem; /* 44px minimum */
+  --bottom-nav-height: 4rem;
+  --content-max: 72rem;
 }
+* { box-sizing: border-box; }
+html, body { overflow-x: hidden; }
+body { margin: 0; font-family: var(--font-family); background: var(--color-cream); color: var(--color-text); -webkit-text-size-adjust: 100%; }
+img, input, select, textarea, button { max-width: 100%; }
+/* 16px inputs stop iOS Safari auto-zoom on focus; 44px touch targets. */
+input, select, textarea { font-size: 1rem; min-height: var(--touch-target); }
+button { min-height: var(--touch-target); min-width: var(--touch-target); touch-action: manipulation; }
+a { min-height: var(--touch-target); }
 
-* {
-  box-sizing: border-box;
-}
+.app-main { max-width: var(--content-max); margin: 0 auto; width: 100%;
+  padding: var(--space-md); display: grid; gap: var(--space-md);
+  /* clear the mobile bottom nav + iPhone home indicator */
+  padding-bottom: calc(var(--bottom-nav-height) + var(--space-lg) + env(safe-area-inset-bottom)); }
+.stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
+.card-list { display: grid; gap: var(--space-sm); }
+.list-card { background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-md); padding: var(--space-md); display: grid; gap: var(--space-sm); min-width: 0; overflow-wrap: anywhere; }
+.card-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.card-actions > * { flex: 1 1 auto; }
+.app-header { background: var(--color-navy); color: var(--color-cream); padding: var(--space-md); }
+.app-header-inner { max-width: var(--content-max); margin: 0 auto; display: flex; flex-wrap: wrap;
+  gap: var(--space-sm); justify-content: space-between; align-items: center; }
+.top-nav { display: none; }
+.bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--color-navy); display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.bottom-nav button { background: none; border: none; color: var(--color-cream);
+  font: inherit; font-size: 0.75rem; cursor: pointer; display: grid; place-items: center; gap: 0.125rem; padding: var(--space-xs); }
+.bottom-nav button[aria-current="page"] { color: var(--color-orange); font-weight: 700; }
+.bottom-nav .nav-icon { font-size: 1.25rem; line-height: 1; }
+.login-wrap { width: min(24rem, calc(100vw - 2rem)); margin: 6vh auto; }
+.assistant-row { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.assistant-row input { flex: 1 1 12rem; min-width: 0; }
 
-body {
-  margin: 0;
-  font-family: var(--font-family);
-  background: var(--color-cream);
-  color: var(--color-text);
+@media (min-width: 40rem) {
+  .app-main { padding: var(--space-xl) var(--space-lg); gap: var(--space-lg); }
+  .stat-grid { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--space-md); }
+  .bottom-nav { display: none; }
+  .top-nav { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+  .top-nav button { background: var(--color-navy-light); color: var(--color-cream); border: none;
+    border-radius: var(--radius-sm); padding: var(--space-sm) var(--space-md); cursor: pointer; font: inherit; }
+  .top-nav button[aria-current="page"] { background: var(--color-orange); color: var(--color-navy); font-weight: 700; }
 }

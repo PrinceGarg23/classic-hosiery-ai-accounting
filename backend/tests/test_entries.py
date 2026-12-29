@@ -96,3 +96,24 @@ def test_overpayment_rejected(client: TestClient, delhi_party: dict, socks_item:
     ).json()
     response = client.post(f"/api/v1/entries/{bill['id']}/payments", json={"amount": "99999.00"})
     assert response.status_code == 422
+
+
+def test_update_entry_notes_only(client, delhi_party, socks_item) -> None:
+    """PATCH edits notes/invoice; amounts stay untouched."""
+    bill = client.post(
+        "/api/v1/entries", json=_sale_payload(delhi_party["id"], socks_item["id"], 10)
+    ).json()
+    updated = client.patch(f"/api/v1/entries/{bill['id']}", json={"notes": "udhaar 15 din"}).json()
+    assert updated["notes"] == "udhaar 15 din"
+    assert updated["total_amount"] == bill["total_amount"]
+
+
+def test_delete_sale_restores_stock(client, delhi_party, socks_item) -> None:
+    """Deleting a sale bill puts the stock back."""
+    bill = client.post(
+        "/api/v1/entries", json=_sale_payload(delhi_party["id"], socks_item["id"], 100)
+    ).json()
+    assert client.delete(f"/api/v1/entries/{bill['id']}").status_code == 204
+    item = client.get(f"/api/v1/items/{socks_item['id']}").json()
+    assert item["stock_quantity"] == 1000
+    assert client.get(f"/api/v1/entries/{bill['id']}").status_code == 404

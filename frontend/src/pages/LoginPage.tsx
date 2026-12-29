@@ -25,6 +25,8 @@ export function LoginPage() {
 
   const inputStyle = {
     width: "100%",
+    minHeight: "var(--touch-target)",
+    fontSize: "1rem",
     padding: "var(--space-sm) var(--space-md)",
     border: "1px solid var(--color-border)",
     borderRadius: "var(--radius-sm)",
@@ -33,10 +35,9 @@ export function LoginPage() {
 
   return (
     <main
+      className="login-wrap"
       style={{
-        maxWidth: "24rem",
-        margin: "10vh auto",
-        padding: "var(--space-xl)",
+        padding: "var(--space-lg)",
         background: "var(--color-surface)",
         borderRadius: "var(--radius-lg)",
         borderTop: "4px solid var(--color-orange)",
@@ -77,6 +78,7 @@ export function LoginPage() {
             border: "none",
             borderRadius: "var(--radius-sm)",
             padding: "var(--space-sm) var(--space-md)",
+            minHeight: "var(--touch-target)",
             cursor: "pointer",
             fontWeight: 600,
           }}

@@ -49,8 +49,9 @@ export function ReportsSection() {
             {FormLabels.totalDue}: {formatInr(ledger.total_balance_due)}
           </p>
           {ledger.rows.length === 0 && <p>{FormLabels.noDues}</p>}
+          <div className="card-list">
           {ledger.rows.map((row) => (
-            <p key={row.party_id}>
+            <p key={row.party_id} className="list-card">
               {row.party_name}: {formatInr(row.balance_due)} (
               {row.buckets
                 .filter((bucket) => Number(bucket.amount) > 0)
@@ -59,18 +60,21 @@ export function ReportsSection() {
               )
             </p>
           ))}
+          </div>
         </>
       )}
 
       {sales && (
         <>
           <h3 style={{ color: "var(--color-navy)" }}>{FormLabels.salesByItem}</h3>
+          <div className="card-list">
           {sales.rows.map((row) => (
-            <p key={row.item_id}>
+            <p key={row.item_id} className="list-card">
               {row.name} ({row.sku}): {formatCount(row.quantity_sold)} pcs ·{" "}
               {formatInr(row.taxable_revenue)}
             </p>
           ))}
+          </div>
         </>
       )}
     </section>
