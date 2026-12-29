@@ -72,3 +72,31 @@ class AssistantIntent(StrEnum):
     OUTSTANDING_DUES = "outstanding_dues"
     SALES_SUMMARY = "sales_summary"
     HELP = "help"
+
+
+# --- Auth --------------------------------------------------------------------
+JWT_ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 12
+PASSWORD_MIN_LENGTH = 8
+PBKDF2_ITERATIONS = 600_000
+TOKEN_TYPE_BEARER = "bearer"
+
+# --- Assistant / LLM ---------------------------------------------------------
+LLM_PROVIDER_RULE_BASED = "rule_based"
+LLM_PROVIDER_OPENAI_COMPATIBLE = "openai_compatible"
+DEFAULT_LLM_MODEL = "gpt-4o-mini"
+DEFAULT_LLM_BASE_URL = "https://api.openai.com/v1"
+LLM_TIMEOUT_SECONDS = 20
+
+# --- Invoice -----------------------------------------------------------------
+INVOICE_TITLE = "TAX INVOICE"
+DEMO_BUSINESS_GSTIN = "07ABCDE1234F1Z5"  # fictional, format-valid only
+DEMO_BUSINESS_ADDRESS = "Demo Market, Delhi (dummy address)"
+
+
+class UserRole(StrEnum):
+    """Access roles: owner, shop staff, external accountant."""
+
+    ADMIN = "admin"
+    STAFF = "staff"
+    ACCOUNTANT = "accountant"

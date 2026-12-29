@@ -10,16 +10,18 @@ Built one focused hour a day. Each phase ships something usable.
 - [x] Dashboard summary aggregates
 - [x] Rule-based natural-language assistant endpoint
 - [x] Dummy seed data, pytest suite, Docker Compose
-- [ ] Alembic migrations (schema currently created via `create_all`)
-- [ ] Authentication (single-owner JWT) before any real deployment
+- [x] Alembic migrations + initial schema revision
+- [x] Authentication: JWT login, hashed passwords, admin/staff/accountant roles
 
 ## Phase 2 — AI + frontend
 
-- [ ] LLM tool-calling assistant over the existing service layer
-      (answers grounded in structured queries, Hinglish supported)
-- [ ] React dashboard wired to the API: stock, udhaar, daily sales
+- [x] LLM-ready provider abstraction (env-key based, rule-based fallback;
+      answers grounded in structured queries, Hinglish supported)
+- [x] React dashboard wired to the API: stock, udhaar, daily sales
+- [x] Login page + protected routes + invoice download in the UI
+- [x] GST invoice PDF generation from a ledger entry
 - [ ] Deployed public demo with dummy data (Render/Railway free tier)
-- [ ] Invoice PDF generation from a ledger entry
+- [ ] Full LLM tool-calling (multi-step) over the service layer
 
 ## Phase 3 — Automation
 

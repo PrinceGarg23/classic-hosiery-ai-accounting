@@ -12,6 +12,8 @@ export const ApiPaths = {
   entries: `${API_BASE}/entries`,
   dashboardSummary: `${API_BASE}/dashboard/summary`,
   assistantQuery: `${API_BASE}/assistant/query`,
+  login: `${API_BASE}/auth/login`,
+  me: `${API_BASE}/auth/me`,
 } as const;
 
 export const APP_NAME = "Classic Hosiery";
@@ -35,4 +37,22 @@ export const Labels = {
   loading: "Load ho raha hai…",
   backendOffline:
     "Backend se connect nahi ho paya. Kya API chal rahi hai (uvicorn app.main:app)?",
+} as const;
+
+export const invoicePdfPath = (entryId: number) =>
+  `${ApiPaths.entries}/${entryId}/invoice.pdf`;
+
+export const StorageKeys = { authToken: "ch_auth_token" } as const;
+
+export const AuthLabels = {
+  loginTitle: "Login karo",
+  email: "Email",
+  password: "Password",
+  login: "Login",
+  logout: "Logout",
+  loginFailed: "Email ya password galat hai.",
+  demoHint: "Demo: admin@demo.example.com / admin-demo-123",
+  recentEntries: "Recent Bills",
+  downloadInvoice: "Invoice PDF",
+  noEntries: "Abhi koi bill nahi hai.",
 } as const;

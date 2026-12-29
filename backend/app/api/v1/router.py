@@ -1,13 +1,29 @@
-"""Aggregates all v1 routers under one prefix."""
+"""Aggregates all v1 routers under one prefix.
 
-from fastapi import APIRouter
+Everything except health and login requires a bearer JWT
+(``get_current_user``); role-specific guards live on individual routes.
+"""
 
-from app.api.v1 import assistant, dashboard, entries, health, items, parties
+from fastapi import APIRouter, Depends
+
+from app.api.deps import get_current_user
+from app.api.v1 import assistant, auth, dashboard, entries, health, items, parties
 
 api_router = APIRouter()
 api_router.include_router(health.router, tags=["health"])
-api_router.include_router(parties.router, prefix="/parties", tags=["parties"])
-api_router.include_router(items.router, prefix="/items", tags=["items"])
-api_router.include_router(entries.router, prefix="/entries", tags=["entries"])
-api_router.include_router(dashboard.router, prefix="/dashboard", tags=["dashboard"])
-api_router.include_router(assistant.router, prefix="/assistant", tags=["assistant"])
+api_router.include_router(auth.router, prefix="/auth", tags=["auth"])
+
+protected = [Depends(get_current_user)]
+api_router.include_router(
+    parties.router, prefix="/parties", tags=["parties"], dependencies=protected
+)
+api_router.include_router(items.router, prefix="/items", tags=["items"], dependencies=protected)
+api_router.include_router(
+    entries.router, prefix="/entries", tags=["entries"], dependencies=protected
+)
+api_router.include_router(
+    dashboard.router, prefix="/dashboard", tags=["dashboard"], dependencies=protected
+)
+api_router.include_router(
+    assistant.router, prefix="/assistant", tags=["assistant"], dependencies=protected
+)

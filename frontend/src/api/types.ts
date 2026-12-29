@@ -24,4 +24,33 @@ export interface AssistantAnswer {
   intent: AssistantIntent;
   answer: string;
   data: Record<string, unknown>;
+  provider: string;
+}
+
+export type UserRole = "admin" | "staff" | "accountant";
+
+export interface User {
+  id: number;
+  email: string;
+  full_name: string;
+  role: UserRole;
+  is_active: boolean;
+}
+
+export interface TokenResponse {
+  access_token: string;
+  token_type: string;
+  user: User;
+}
+
+export interface Entry {
+  id: number;
+  entry_type: "sale" | "purchase";
+  party_id: number;
+  entry_date: string;
+  invoice_number: string | null;
+  total_amount: string;
+  amount_paid: string;
+  balance_due: string;
+  status: "paid" | "partial" | "unpaid";
 }

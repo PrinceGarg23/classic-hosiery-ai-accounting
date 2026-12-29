@@ -82,3 +82,17 @@ see `.env.example`.
 `backend/tests/` uses pytest with an isolated in-memory SQLite database and
 FastAPI's `TestClient`, covering CRUD, GSTIN validation, intra/inter-state
 GST breakup, stock movement, dashboard aggregates and assistant intents.
+
+## Phase 2 additions
+
+- **Auth**: `core/security.py` (PBKDF2 password hashing + JWT),
+  `services/auth_service.py`, role guards in `api/deps.py`
+  (`get_current_user`, `require_roles`). Routers are protected in
+  `api/v1/router.py`; only health + login are public.
+- **Migrations**: Alembic (`backend/migrations/`), URL from settings,
+  initial revision covers parties/items/entries/users.
+- **Invoice PDF**: `services/invoice_service.py` (ReportLab), brand
+  colours from `core/constants.py`, header from settings.
+- **LLM abstraction**: `services/llm_provider.py` — a provider only
+  classifies intent; numbers always come from structured queries.
+  No key configured means rule-based, offline, zero network.

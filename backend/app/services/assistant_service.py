@@ -1,12 +1,10 @@
-"""Natural-language assistant (Phase 1: deterministic intent parser).
+"""Natural-language assistant (Phase 2: LLM-ready provider abstraction).
 
 Questions arrive in English or Hinglish ("is mahine sabse zyada kya bika?",
-"udhaar kitna hai?", "stock kam kiska hai?"). The parser maps them to the
-same structured service/repository queries the REST API uses, so every
-number in an answer comes from the database — never invented.
-
-Phase 2 replaces ``detect_intent`` with LLM tool-calling over these same
-query methods; the answer contract stays identical.
+"udhaar kitna hai?"). A provider (rule-based by default, LLM when an API
+key is configured — see ``llm_provider``) only classifies the intent;
+every number in an answer comes from structured database queries, never
+from the model.
 """
 
 from datetime import date
@@ -19,32 +17,17 @@ from app.repositories.item_repository import ItemRepository
 from app.repositories.party_repository import PartyRepository
 from app.schemas.assistant import AssistantAnswer
 from app.services.dashboard_service import DashboardService
+from app.services.llm_provider import LLMProvider, RuleBasedProvider, get_llm_provider
 from app.utils.dates import month_start
 from app.utils.money import format_inr, to_money
-
-# Keyword sets per intent (English + Hinglish). Order matters: first match wins.
-_INTENT_KEYWORDS: list[tuple[AssistantIntent, tuple[str, ...]]] = [
-    (AssistantIntent.TOP_SELLING_ITEM, ("sabse zyada", "top selling", "best selling", "bika")),
-    (AssistantIntent.OUTSTANDING_DUES, ("udhaar", "udhar", "dues", "baaki", "baki", "receivable")),
-    (AssistantIntent.LOW_STOCK, ("low stock", "stock kam", "khatam", "reorder")),
-    (AssistantIntent.SALES_SUMMARY, ("sale", "sales", "bikri", "aaj kitna", "summary")),
-]
-
-
-def detect_intent(question: str) -> AssistantIntent:
-    """Map a plain-language question to an intent (keyword based, Phase 1)."""
-    text = question.strip().lower()
-    for intent, keywords in _INTENT_KEYWORDS:
-        if any(keyword in text for keyword in keywords):
-            return intent
-    return AssistantIntent.HELP
 
 
 class AssistantService:
     """Answers shop questions from structured data."""
 
-    def __init__(self, db: Session) -> None:
+    def __init__(self, db: Session, provider: LLMProvider | None = None) -> None:
         self.db = db
+        self.provider = provider or get_llm_provider()
         self.entries = EntryRepository(db)
         self.items = ItemRepository(db)
         self.parties = PartyRepository(db)
@@ -52,7 +35,7 @@ class AssistantService:
 
     def answer(self, question: str, today: date | None = None) -> AssistantAnswer:
         """Answer one question; unknown questions return a help message."""
-        intent = detect_intent(question)
+        intent = self.provider.classify_intent(question)
         handler = {
             AssistantIntent.TOP_SELLING_ITEM: self._top_selling,
             AssistantIntent.OUTSTANDING_DUES: self._outstanding_dues,
@@ -67,8 +50,11 @@ class AssistantService:
                     "udhaar kitna hai, low stock kiska hai, aaj/is mahine ki sale kitni hai."
                 ),
                 data={"supported_intents": [i.value for i in AssistantIntent]},
+                provider=self.provider.name,
             )
-        return handler(today or date.today())
+        answer = handler(today or date.today())
+        answer.provider = self.provider.name
+        return answer
 
     def _top_selling(self, today: date) -> AssistantAnswer:
         result = self.entries.top_selling_item(month_start(today))
@@ -145,3 +131,8 @@ class AssistantService:
                 "sales_this_month": str(summary.sales_this_month),
             },
         )
+
+
+def detect_intent(question: str) -> AssistantIntent:
+    """Rule-based intent detection (kept for tests and offline use)."""
+    return RuleBasedProvider().classify_intent(question)

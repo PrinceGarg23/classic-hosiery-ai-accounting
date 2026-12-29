@@ -98,3 +98,20 @@ rejected with 409 and nothing is written.
 
 Supported intents (Phase 1, rule-based): `top_selling_item`, `low_stock`,
 `outstanding_dues`, `sales_summary`, `help`.
+
+## Auth (Phase 2)
+
+All routes except `GET /health` and `POST /api/v1/auth/login` require
+`Authorization: Bearer <JWT>`.
+
+| Method | Path | Notes |
+|--------|------|-------|
+| POST | `/api/v1/auth/login` | Email + password -> JWT + user |
+| GET | `/api/v1/auth/me` | Current user |
+| POST | `/api/v1/auth/users` | Create user (admin only) |
+| GET | `/api/v1/auth/users` | List users (admin only) |
+| GET | `/api/v1/entries/{id}/invoice.pdf` | GST tax invoice PDF |
+
+Roles: `admin` (everything incl. user management), `staff`,
+`accountant`. Assistant answers include a `provider` field
+(`rule_based` unless an LLM key is configured).

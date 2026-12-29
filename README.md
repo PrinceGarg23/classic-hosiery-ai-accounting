@@ -88,11 +88,27 @@ python -m app.seed            # load dummy demo data (SQLite by default)
 uvicorn app.main:app --reload
 ```
 
-Then open <http://localhost:8000/docs> and try:
+Then open <http://localhost:8000/docs>. All data routes need a login —
+the seed creates demo users (fictional, local only):
+
+| Email | Password | Role |
+|-------|----------|------|
+| admin@demo.example.com | admin-demo-123 | admin |
+| staff@demo.example.com | staff-demo-123 | staff |
+| accountant@demo.example.com | accountant-demo-123 | accountant |
+
+`POST /api/v1/auth/login` returns a JWT; send it as
+`Authorization: Bearer <token>`. Then try:
 
 - `GET /api/v1/dashboard/summary` — stock value, dues, today's sales
 - `POST /api/v1/assistant/query` with
   `{"question": "is mahine sabse zyada kya bika?"}`
+- `GET /api/v1/entries/{id}/invoice.pdf` — GST tax invoice download
+
+Schema changes go through Alembic: `alembic upgrade head`
+(config in `backend/alembic.ini`, revisions in `backend/migrations/`).
+The assistant uses an LLM only when `LLM_PROVIDER=openai_compatible` and
+`LLM_API_KEY` are set in `.env`; otherwise it answers rule-based, offline.
 
 ## Quick start (Docker + PostgreSQL)
 
@@ -121,8 +137,10 @@ as **IGST**. Party GSTINs are format-validated on creation.
 - [x] Phase 1 — FastAPI + database CRUD: parties, items, entries, stock
 - [x] Phase 1 — GST breakup (CGST/SGST vs IGST), dashboard summary
 - [x] Phase 1 — Natural-language query endpoint (rule-based intent parser)
-- [ ] Phase 2 — LLM tool-calling over the same structured queries
-- [ ] Phase 2 — React dashboard wired to the API, deployed demo
+- [x] Phase 2 — JWT auth with admin/staff/accountant roles, Alembic migrations
+- [x] Phase 2 — GST invoice PDF download, login-protected React dashboard
+- [x] Phase 2 — LLM-ready assistant provider (env key, rule-based fallback)
+- [ ] Phase 2 — Deployed public demo with dummy data
 - [ ] Phase 3 — Invoice draft generation, document-to-entry extraction
       with human approval, evaluation set
 

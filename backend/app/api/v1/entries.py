@@ -1,12 +1,13 @@
 """Ledger entry (bill) endpoints."""
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Response, status
 
-from app.api.deps import get_entry_service
+from app.api.deps import get_entry_service, get_invoice_service
 from app.core.constants import EntryType
 from app.schemas.common import Pagination
 from app.schemas.entry import EntryCreate, EntryRead, PaymentCreate
 from app.services.entry_service import EntryService
+from app.services.invoice_service import InvoiceService
 
 router = APIRouter()
 
@@ -43,3 +44,16 @@ def record_payment(
 ) -> EntryRead:
     """Record a payment against a bill."""
     return service.record_payment(entry_id, payload.amount)  # type: ignore[return-value]
+
+
+@router.get("/{entry_id}/invoice.pdf")
+def download_invoice(
+    entry_id: int, service: InvoiceService = Depends(get_invoice_service)
+) -> Response:
+    """Download the GST tax invoice for this bill as a PDF."""
+    pdf_bytes, filename = service.invoice_pdf(entry_id)
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )

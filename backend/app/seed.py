@@ -11,14 +11,17 @@ import logging
 from datetime import date, timedelta
 from decimal import Decimal
 
-from app.core.constants import EntryType, PartyType
+from app.core.constants import EntryType, PartyType, UserRole
 from app.core.database import SessionLocal, init_db
 from app.core.logging import configure_logging
 from app.repositories.item_repository import ItemRepository
 from app.repositories.party_repository import PartyRepository
+from app.repositories.user_repository import UserRepository
+from app.schemas.auth import UserCreate
 from app.schemas.entry import EntryCreate, EntryLineCreate
 from app.schemas.item import ItemCreate
 from app.schemas.party import PartyCreate
+from app.services.auth_service import AuthService
 from app.services.entry_service import EntryService
 from app.services.item_service import ItemService
 from app.services.party_service import PartyService
@@ -97,12 +100,41 @@ DEMO_ITEMS = [
 ]
 
 
+# Demo logins (fictional; change/remove before any real deployment).
+DEMO_USERS = [
+    UserCreate(
+        email="admin@demo.example.com",
+        full_name="Demo Admin",
+        password="admin-demo-123",
+        role=UserRole.ADMIN,
+    ),
+    UserCreate(
+        email="staff@demo.example.com",
+        full_name="Demo Staff",
+        password="staff-demo-123",
+        role=UserRole.STAFF,
+    ),
+    UserCreate(
+        email="accountant@demo.example.com",
+        full_name="Demo Accountant",
+        password="accountant-demo-123",
+        role=UserRole.ACCOUNTANT,
+    ),
+]
+
+
 def seed() -> None:
     """Insert demo parties/items and a few bills if not already present."""
     configure_logging()
     init_db()
     db = SessionLocal()
     try:
+        auth_service, users_repo = AuthService(db), UserRepository(db)
+        for payload in DEMO_USERS:
+            if users_repo.get_by_email(payload.email) is None:
+                auth_service.create_user(payload)
+        logger.info("Demo users ready: %s", ", ".join(u.email for u in DEMO_USERS))
+
         party_service, item_service = PartyService(db), ItemService(db)
         parties_repo, items_repo = PartyRepository(db), ItemRepository(db)
 

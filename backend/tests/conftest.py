@@ -8,8 +8,15 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app import models  # noqa: F401  (register tables incl. users)
+from app.core.constants import UserRole
 from app.core.database import Base, get_db
 from app.main import create_app
+from app.schemas.auth import UserCreate
+from app.services.auth_service import AuthService
+
+ADMIN_EMAIL = "admin@test.example.com"
+ADMIN_PASSWORD = "admin-test-123"
 
 
 @pytest.fixture()
@@ -29,8 +36,8 @@ def db_session() -> Generator[Session, None, None]:
 
 
 @pytest.fixture()
-def client(db_session: Session) -> Generator[TestClient, None, None]:
-    """TestClient with the DB dependency pointed at the test session."""
+def raw_client(db_session: Session) -> Generator[TestClient, None, None]:
+    """Unauthenticated TestClient (for auth tests)."""
     app = create_app()
 
     def override_get_db() -> Generator[Session, None, None]:
@@ -39,6 +46,31 @@ def client(db_session: Session) -> Generator[TestClient, None, None]:
     app.dependency_overrides[get_db] = override_get_db
     with TestClient(app) as test_client:
         yield test_client
+
+
+@pytest.fixture()
+def admin_token(raw_client: TestClient, db_session: Session) -> str:
+    """Create the test admin directly and log in via the API."""
+    AuthService(db_session).create_user(
+        UserCreate(
+            email=ADMIN_EMAIL,
+            full_name="Test Admin",
+            password=ADMIN_PASSWORD,
+            role=UserRole.ADMIN,
+        )
+    )
+    response = raw_client.post(
+        "/api/v1/auth/login", json={"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD}
+    )
+    assert response.status_code == 200
+    return response.json()["access_token"]
+
+
+@pytest.fixture()
+def client(raw_client: TestClient, admin_token: str) -> TestClient:
+    """Authenticated TestClient (admin bearer token attached)."""
+    raw_client.headers["Authorization"] = f"Bearer {admin_token}"
+    return raw_client
 
 
 @pytest.fixture()

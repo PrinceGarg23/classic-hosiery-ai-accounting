@@ -4,7 +4,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from app.core.constants import AssistantIntent
+from app.core.constants import LLM_PROVIDER_RULE_BASED, AssistantIntent
 
 
 class AssistantQuery(BaseModel):
@@ -19,3 +19,4 @@ class AssistantAnswer(BaseModel):
     intent: AssistantIntent
     answer: str
     data: dict[str, Any]
+    provider: str = LLM_PROVIDER_RULE_BASED

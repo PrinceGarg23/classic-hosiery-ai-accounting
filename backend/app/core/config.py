@@ -8,7 +8,17 @@ from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from app.core.constants import DEFAULT_BUSINESS_STATE_CODE
+from app.core.constants import (
+    ACCESS_TOKEN_EXPIRE_MINUTES,
+    BRAND_NAME,
+    DEFAULT_BUSINESS_STATE_CODE,
+    DEFAULT_LLM_BASE_URL,
+    DEFAULT_LLM_MODEL,
+    DEMO_BUSINESS_ADDRESS,
+    DEMO_BUSINESS_GSTIN,
+    JWT_ALGORITHM,
+    LLM_PROVIDER_RULE_BASED,
+)
 
 
 class Settings(BaseSettings):
@@ -25,6 +35,22 @@ class Settings(BaseSettings):
 
     # Two-digit GST state code of the business; drives CGST/SGST vs IGST.
     business_state_code: str = DEFAULT_BUSINESS_STATE_CODE
+
+    # Auth: override JWT_SECRET in production (.env / hosting env).
+    jwt_secret: str = "dev-only-change-me-in-production"
+    jwt_algorithm: str = JWT_ALGORITHM
+    access_token_expire_minutes: int = ACCESS_TOKEN_EXPIRE_MINUTES
+
+    # Assistant LLM (optional). No key -> rule-based fallback, no network.
+    llm_provider: str = LLM_PROVIDER_RULE_BASED
+    llm_api_key: str = ""
+    llm_model: str = DEFAULT_LLM_MODEL
+    llm_base_url: str = DEFAULT_LLM_BASE_URL
+
+    # Invoice header (dummy defaults; real values only via .env).
+    business_name: str = BRAND_NAME
+    business_gstin: str = DEMO_BUSINESS_GSTIN
+    business_address: str = DEMO_BUSINESS_ADDRESS
 
     # Comma-separated allowed frontend origins.
     cors_origins: str = "http://localhost:5173"

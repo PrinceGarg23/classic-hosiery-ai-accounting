@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { fetchDashboardSummary } from "../api/client";
 import type { DashboardSummary } from "../api/types";
 import { AssistantBox } from "../components/AssistantBox";
+import { RecentEntries } from "../components/RecentEntries";
 import { StatCard } from "../components/StatCard";
 import { Labels } from "../constants";
 import { formatCount, formatInr } from "../utils/format";
@@ -47,6 +48,7 @@ export function DashboardPage() {
           <StatCard label={Labels.lowStock} value={formatCount(summary.low_stock_count)} />
         </div>
       )}
+      <RecentEntries />
       <AssistantBox />
     </main>
   );
