@@ -12,6 +12,7 @@ from app.models.user import User
 from app.services.assistant_service import AssistantService
 from app.services.auth_service import AuthService
 from app.services.dashboard_service import DashboardService
+from app.services.data_exchange_service import DataExchangeService
 from app.services.entry_service import EntryService
 from app.services.invoice_service import InvoiceService
 from app.services.item_service import ItemService
@@ -52,6 +53,11 @@ def get_assistant_service(db: Session = Depends(get_db)) -> AssistantService:
 def get_report_service(db: Session = Depends(get_db)) -> ReportService:
     """Report service bound to the request session."""
     return ReportService(db)
+
+
+def get_data_exchange_service(db: Session = Depends(get_db)) -> DataExchangeService:
+    """CSV export/import service bound to the request session."""
+    return DataExchangeService(db)
 
 
 def get_auth_service(db: Session = Depends(get_db)) -> AuthService:

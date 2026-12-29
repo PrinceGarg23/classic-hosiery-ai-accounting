@@ -21,9 +21,13 @@ class DashboardService:
         self.items = ItemRepository(db)
         self.entries = EntryRepository(db)
 
-    def summary(self, today: date | None = None) -> DashboardSummary:
+    def summary(
+        self, today: date | None = None, date_from: date | None = None, date_to: date | None = None
+    ) -> DashboardSummary:
         """Compute the dashboard summary as of ``today`` (default: now)."""
         reference = today or date.today()
+        range_start = date_from or month_start(reference)
+        range_end = date_to or reference
         return DashboardSummary(
             total_parties=self.parties.count(),
             total_items=self.items.count(),
@@ -33,6 +37,12 @@ class DashboardService:
             sales_today=to_money(self.entries.sales_between(reference, reference)),
             sales_this_month=to_money(
                 self.entries.sales_between(month_start(reference), reference)
+            ),
+            sales_in_range=to_money(
+                self.entries.total_between(EntryType.SALE, range_start, range_end)
+            ),
+            purchases_in_range=to_money(
+                self.entries.total_between(EntryType.PURCHASE, range_start, range_end)
             ),
             low_stock_count=len(self.items.low_stock(DEFAULT_LOW_STOCK_THRESHOLD)),
         )

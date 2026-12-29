@@ -12,22 +12,26 @@ import type {
 } from "../api/types";
 import { FormLabels } from "../constants";
 import { formatCount, formatInr } from "../utils/format";
+import { SkeletonPanel } from "./Skeleton";
 import { headingStyle, sectionStyle } from "./formStyles";
 
 export function ReportsSection() {
   const [gst, setGst] = useState<GstSummary | null>(null);
   const [ledger, setLedger] = useState<PartyLedgerReport | null>(null);
   const [sales, setSales] = useState<SalesByItemReport | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetchGstSummary().then(setGst).catch(() => setGst(null));
     fetchPartyLedger().then(setLedger).catch(() => setLedger(null));
-    fetchSalesByItem().then(setSales).catch(() => setSales(null));
+    fetchSalesByItem().then(setSales).catch(() => setSales(null))
+      .finally(() => setLoading(false));
   }, []);
 
   return (
     <section className="panel">
       <h2>{FormLabels.reports}</h2><p className="hint">{FormLabels.reportsHint}</p>
+      {loading && <SkeletonPanel />}
 
       {gst && (
         <>

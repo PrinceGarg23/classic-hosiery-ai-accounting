@@ -7,7 +7,9 @@ def test_root_health(client: TestClient) -> None:
     """Root /health returns ok."""
     response = client.get("/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok"}
+    body = response.json()
+    assert body["status"] == "ok"
+    assert body["version"]
 
 
 def test_versioned_health(client: TestClient) -> None:

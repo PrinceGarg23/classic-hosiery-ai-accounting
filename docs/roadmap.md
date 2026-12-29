@@ -34,7 +34,17 @@ Built one focused hour a day. Each phase ships something usable.
 - [x] GitHub Actions CI: backend pytest + ruff, frontend build
 - [ ] Production deployment and public demo link
 
-## Phase 4 — Automation
+## Phase 5 — Ship-ready
+
+- [x] Production hardening: security headers, request IDs, login rate
+      limiting, restricted CORS, clean errors, `/ready` probe
+- [x] CSV export/import (parties, products, invoices) + backup path
+- [x] Multi-line invoice entry UI; dashboard date filters; invoice
+      search/filter; toasts, skeletons, accessibility pass
+- [x] Ship checklist: deploy, env vars, demo-account removal, domain/SSL
+- [ ] Production deployment and public demo link
+
+## Phase 6 — Automation
 
 - [ ] Document/photo → draft entry extraction with human approval
 - [ ] Evaluation set for assistant answers (golden questions + expected data)

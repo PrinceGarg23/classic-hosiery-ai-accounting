@@ -7,6 +7,9 @@ import { ApiPaths, StorageKeys, invoicePdfPath } from "../constants";
 import type {
   AssistantAnswer,
   DashboardSummary,
+  DataKind,
+  EntryFilters,
+  ImportResult,
   Entry,
   GstSummary,
   Item,
@@ -58,12 +61,55 @@ export function fetchMe(): Promise<User> {
   return request<User>(ApiPaths.me);
 }
 
-export function fetchDashboardSummary(): Promise<DashboardSummary> {
-  return request<DashboardSummary>(ApiPaths.dashboardSummary);
+export function fetchDashboardSummary(range?: {
+  dateFrom?: string;
+  dateTo?: string;
+}): Promise<DashboardSummary> {
+  const params = new URLSearchParams();
+  if (range?.dateFrom) params.set("date_from", range.dateFrom);
+  if (range?.dateTo) params.set("date_to", range.dateTo);
+  const query = params.toString();
+  return request<DashboardSummary>(
+    query ? `${ApiPaths.dashboardSummary}?${query}` : ApiPaths.dashboardSummary,
+  );
 }
 
-export function fetchEntries(): Promise<Entry[]> {
-  return request<Entry[]>(ApiPaths.entries);
+export function fetchEntries(filters?: EntryFilters): Promise<Entry[]> {
+  const params = new URLSearchParams();
+  if (filters?.search) params.set("search", filters.search);
+  if (filters?.entryType) params.set("entry_type", filters.entryType);
+  if (filters?.status) params.set("status", filters.status);
+  if (filters?.dateFrom) params.set("date_from", filters.dateFrom);
+  if (filters?.dateTo) params.set("date_to", filters.dateTo);
+  const query = params.toString();
+  return request<Entry[]>(query ? `${ApiPaths.entries}?${query}` : ApiPaths.entries);
+}
+
+/** Download a CSV export (auth header required, so no plain link). */
+export async function downloadCsv(kind: DataKind): Promise<void> {
+  const response = await fetch(ApiPaths.dataExport(kind), { headers: authHeaders() });
+  if (!response.ok) throw new Error(`Export failed: ${response.status}`);
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${kind}.csv`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+/** Import CSV text read from a chosen file. */
+export async function importCsv(kind: DataKind, text: string): Promise<ImportResult> {
+  const response = await fetch(ApiPaths.dataImport(kind), {
+    method: "POST",
+    headers: { "Content-Type": "text/csv", ...authHeaders() },
+    body: text,
+  });
+  const body = (await response.json().catch(() => null)) as
+    | (ImportResult & { detail?: string })
+    | null;
+  if (!response.ok) throw new Error(body?.detail ?? `Import failed: ${response.status}`);
+  return body as ImportResult;
 }
 
 export function askAssistant(question: string): Promise<AssistantAnswer> {

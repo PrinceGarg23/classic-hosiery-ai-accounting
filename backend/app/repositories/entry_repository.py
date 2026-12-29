@@ -3,12 +3,13 @@
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import selectinload
 
-from app.core.constants import EntryType
+from app.core.constants import EntryType, PaymentStatus
 from app.models.entry import EntryLine, LedgerEntry
 from app.models.item import Item
+from app.models.party import Party
 from app.repositories.base import BaseRepository
 
 
@@ -27,14 +28,58 @@ class EntryRepository(BaseRepository[LedgerEntry]):
         return self.db.scalar(stmt)
 
     def list_entries(
-        self, entry_type: EntryType | None, skip: int, limit: int
+        self,
+        entry_type: EntryType | None,
+        skip: int,
+        limit: int,
+        *,
+        search: str | None = None,
+        date_from: date | None = None,
+        date_to: date | None = None,
+        status: PaymentStatus | None = None,
+        party_id: int | None = None,
     ) -> list[LedgerEntry]:
-        """List bills, newest first, optionally filtered by type."""
+        """List bills, newest first, with search and filters."""
         stmt = select(LedgerEntry).options(selectinload(LedgerEntry.lines))
         if entry_type is not None:
             stmt = stmt.where(LedgerEntry.entry_type == entry_type)
+        if party_id is not None:
+            stmt = stmt.where(LedgerEntry.party_id == party_id)
+        if date_from is not None:
+            stmt = stmt.where(LedgerEntry.entry_date >= date_from)
+        if date_to is not None:
+            stmt = stmt.where(LedgerEntry.entry_date <= date_to)
+        if status is PaymentStatus.PAID:
+            stmt = stmt.where(LedgerEntry.amount_paid >= LedgerEntry.total_amount)
+        elif status is PaymentStatus.PARTIAL:
+            stmt = stmt.where(
+                LedgerEntry.amount_paid > 0,
+                LedgerEntry.amount_paid < LedgerEntry.total_amount,
+            )
+        elif status is PaymentStatus.UNPAID:
+            stmt = stmt.where(LedgerEntry.amount_paid == 0)
+        if search:
+            term = f"%{search.strip()}%"
+            stmt = stmt.join(Party, Party.id == LedgerEntry.party_id).where(
+                or_(
+                    LedgerEntry.invoice_number.ilike(term),
+                    LedgerEntry.notes.ilike(term),
+                    Party.name.ilike(term),
+                )
+            )
         stmt = stmt.order_by(LedgerEntry.entry_date.desc(), LedgerEntry.id.desc())
         return list(self.db.scalars(stmt.offset(skip).limit(limit)))
+
+    def total_between(self, entry_type: EntryType, start: date, end: date) -> Decimal:
+        """Total bill value of one type between two dates (inclusive)."""
+        value = self.db.scalar(
+            select(func.coalesce(func.sum(LedgerEntry.total_amount), 0)).where(
+                LedgerEntry.entry_type == entry_type,
+                LedgerEntry.entry_date >= start,
+                LedgerEntry.entry_date <= end,
+            )
+        )
+        return Decimal(value or 0)
 
     def outstanding(self, entry_type: EntryType) -> Decimal:
         """Total unpaid balance for sale (receivables) or purchase (payables)."""

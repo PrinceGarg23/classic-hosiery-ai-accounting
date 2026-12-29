@@ -18,8 +18,10 @@ import {
   sectionStyle,
   successStyle,
 } from "./formStyles";
+import { useToast } from "./Toast";
 
 function useFormMessage(onSaved?: () => void) {
+  const toast = useToast();
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   async function run(action: () => Promise<unknown>) {
@@ -28,9 +30,12 @@ function useFormMessage(onSaved?: () => void) {
     try {
       await action();
       setMessage(FormLabels.saved);
+      toast.success(FormLabels.saved);
       onSaved?.();
     } catch (err) {
-      setError(err instanceof Error ? err.message : Labels.saveFailed);
+      const text = err instanceof Error ? err.message : Labels.saveFailed;
+      setError(text);
+      toast.error(text);
     }
   }
   return { message, error, run };

@@ -18,6 +18,8 @@ export const ApiPaths = {
   gstSummary: `${API_BASE}/reports/gst-summary`,
   partyLedger: `${API_BASE}/reports/party-ledger`,
   salesByItem: `${API_BASE}/reports/sales-by-item`,
+  dataExport: (kind: string) => `${API_BASE}/data/export/${kind}.csv`,
+  dataImport: (kind: string) => `${API_BASE}/data/import/${kind}`,
 } as const;
 
 export const APP_NAME = "Classic Hosiery";
@@ -137,6 +139,60 @@ export const FormLabels = {
 } as const;
 
 export const EntryTypes = { sale: "sale", purchase: "purchase" } as const;
+
+export const FilterLabels = {
+  dateRange: "Date range",
+  today: "Today",
+  last7Days: "Last 7 days",
+  thisMonth: "This month",
+  custom: "Custom",
+  from: "From",
+  to: "To",
+  apply: "Apply",
+  clear: "Clear filters",
+  salesInRange: "Sales in Range",
+  purchasesInRange: "Purchases in Range",
+  searchInvoices: "Search invoice, party, or notes…",
+  allTypes: "All types",
+  allStatuses: "All statuses",
+  paid: "Paid",
+  partial: "Partially paid",
+  unpaid: "Unpaid",
+  sale: "Sales",
+  purchase: "Purchases",
+} as const;
+
+export const LineLabels = {
+  lines: "Invoice lines",
+  addLine: "Add line",
+  removeLine: "Remove line",
+  lineTotal: "Line total",
+  estimatedSubtotal: "Estimated subtotal (excluding GST)",
+  entryDate: "Date",
+  notes: "Notes (optional)",
+} as const;
+
+export const DataLabels = {
+  title: "Data Export & Import",
+  hint: "Download CSV backups, or import parties, products, and invoices. Duplicates are skipped automatically.",
+  exportParties: "Export Parties",
+  exportItems: "Export Products",
+  exportEntries: "Export Invoices",
+  importParties: "Import Parties CSV",
+  importItems: "Import Products CSV",
+  importEntries: "Import Invoices CSV",
+  adminOnly: "Import is available to administrators only.",
+  imported: "Import complete",
+  created: "created",
+  skipped: "skipped",
+  backupNote: "Tip: export all three files regularly and keep them as your backup.",
+} as const;
+
+export const ToastLabels = { dismiss: "Dismiss notification" } as const;
+export const A11yLabels = {
+  skipToContent: "Skip to main content",
+  mainNavigation: "Main navigation",
+} as const;
 export const PartyTypes = ["customer", "supplier", "both"] as const;
 export const DefaultStateCode = "07";
 export const DefaultGstRate = "5";

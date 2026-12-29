@@ -1,9 +1,11 @@
 """Ledger entry (bill) endpoints."""
 
-from fastapi import APIRouter, Depends, Response, status
+from datetime import date
+
+from fastapi import APIRouter, Depends, Query, Response, status
 
 from app.api.deps import get_entry_service, get_invoice_service
-from app.core.constants import EntryType
+from app.core.constants import EntryType, PaymentStatus
 from app.schemas.common import Pagination
 from app.schemas.entry import EntryCreate, EntryRead, EntryUpdate, PaymentCreate
 from app.services.entry_service import EntryService
@@ -23,11 +25,25 @@ def create_entry(
 @router.get("", response_model=list[EntryRead])
 def list_entries(
     entry_type: EntryType | None = None,
+    search: str | None = Query(default=None, max_length=100),
+    date_from: date | None = None,
+    date_to: date | None = None,
+    status_filter: PaymentStatus | None = Query(default=None, alias="status"),
+    party_id: int | None = None,
     pagination: Pagination = Depends(),
     service: EntryService = Depends(get_entry_service),
 ) -> list[EntryRead]:
-    """List bills, newest first, optionally filtered by type."""
-    return service.list_entries(entry_type, pagination.skip, pagination.limit)  # type: ignore[return-value]
+    """List bills, newest first, with search and filters."""
+    return service.list_entries(  # type: ignore[return-value]
+        entry_type,
+        pagination.skip,
+        pagination.limit,
+        search=search,
+        date_from=date_from,
+        date_to=date_to,
+        status=status_filter,
+        party_id=party_id,
+    )
 
 
 @router.get("/{entry_id}", response_model=EntryRead)
