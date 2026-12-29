@@ -14,6 +14,9 @@ export const ApiPaths = {
   assistantQuery: `${API_BASE}/assistant/query`,
   login: `${API_BASE}/auth/login`,
   me: `${API_BASE}/auth/me`,
+  gstSummary: `${API_BASE}/reports/gst-summary`,
+  partyLedger: `${API_BASE}/reports/party-ledger`,
+  salesByItem: `${API_BASE}/reports/sales-by-item`,
 } as const;
 
 export const APP_NAME = "Classic Hosiery";
@@ -56,3 +59,52 @@ export const AuthLabels = {
   downloadInvoice: "Invoice PDF",
   noEntries: "Abhi koi bill nahi hai.",
 } as const;
+
+export const FormLabels = {
+  newEntry: "Nayi Entry (Sale / Purchase-Import)",
+  newParty: "Nayi Party",
+  newItem: "Naya Item",
+  entryType: "Entry type",
+  sale: "Sale",
+  purchase: "Purchase / Import",
+  party: "Party",
+  item: "Item",
+  quantity: "Quantity",
+  unitPrice: "Rate (per piece, GST extra)",
+  invoiceNumber: "Invoice / Bill number",
+  amountPaid: "Abhi paid amount",
+  save: "Save karo",
+  saved: "Save ho gaya ✓",
+  name: "Naam",
+  partyType: "Party type",
+  customer: "Customer",
+  supplier: "Supplier",
+  both: "Dono",
+  gstin: "GSTIN (optional)",
+  city: "City",
+  stateCode: "State code (07 = Delhi)",
+  phone: "Phone (optional)",
+  sku: "SKU code",
+  category: "Category",
+  hsn: "HSN code",
+  gstRate: "GST rate %",
+  unit: "Unit",
+  purchasePrice: "Purchase rate",
+  salePrice: "Sale rate",
+  openingStock: "Opening stock",
+  reports: "Reports",
+  gstSummary: "GST Summary (is mahine)",
+  outputTax: "Output tax (sale par)",
+  inputTax: "Input credit (purchase par)",
+  netPayable: "Net GST payable",
+  udhaarAgeing: "Udhaar Ageing",
+  salesByItem: "Item-wise Sale (is mahine)",
+  totalDue: "Total udhaar",
+  noDues: "Koi udhaar pending nahi 🎉",
+} as const;
+
+export const EntryTypes = { sale: "sale", purchase: "purchase" } as const;
+export const PartyTypes = ["customer", "supplier", "both"] as const;
+export const DefaultStateCode = "07";
+export const DefaultGstRate = "5";
+export const DefaultUnit = "pair";

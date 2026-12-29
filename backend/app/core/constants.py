@@ -100,3 +100,13 @@ class UserRole(StrEnum):
     ADMIN = "admin"
     STAFF = "staff"
     ACCOUNTANT = "accountant"
+
+
+# --- Reports -----------------------------------------------------------------
+# Udhaar ageing bands: (label, max age in days inclusive; None = older than all).
+AGEING_BUCKETS: list[tuple[str, int | None]] = [
+    ("0-30 days", 30),
+    ("31-60 days", 60),
+    ("61-90 days", 90),
+    ("90+ days", None),
+]

@@ -171,6 +171,15 @@ def seed() -> None:
                 ],
             ),
             EntryCreate(
+                entry_type=EntryType.SALE,
+                party_id=parties[0].id,
+                entry_date=today - timedelta(days=45),
+                invoice_number="DEMO-INV-000",
+                lines=[
+                    EntryLineCreate(item_id=items[2].id, quantity=30, unit_price=Decimal("90.00"))
+                ],
+            ),
+            EntryCreate(
                 entry_type=EntryType.PURCHASE,
                 party_id=parties[2].id,
                 entry_date=today - timedelta(days=5),

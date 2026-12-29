@@ -54,3 +54,71 @@ export interface Entry {
   balance_due: string;
   status: "paid" | "partial" | "unpaid";
 }
+
+export interface Party {
+  id: number;
+  name: string;
+  party_type: "customer" | "supplier" | "both";
+  gstin: string | null;
+  city: string | null;
+  state_code: string;
+}
+
+export interface Item {
+  id: number;
+  sku: string;
+  name: string;
+  category: string;
+  stock_quantity: number;
+  purchase_price: string;
+  sale_price: string;
+}
+
+export interface GstSummaryRow {
+  entry_type: string;
+  bill_count: number;
+  taxable_value: string;
+  total_tax: string;
+  total_amount: string;
+}
+
+export interface GstSummary {
+  year: number;
+  month: number;
+  sales: GstSummaryRow;
+  purchases: GstSummaryRow;
+  net_tax_payable: string;
+}
+
+export interface AgeingBucket {
+  label: string;
+  amount: string;
+  bill_count: number;
+}
+
+export interface PartyLedgerRow {
+  party_id: number;
+  party_name: string;
+  balance_due: string;
+  buckets: AgeingBucket[];
+}
+
+export interface PartyLedgerReport {
+  as_of: string;
+  total_balance_due: string;
+  rows: PartyLedgerRow[];
+}
+
+export interface SalesByItemRow {
+  item_id: number;
+  sku: string;
+  name: string;
+  quantity_sold: number;
+  taxable_revenue: string;
+}
+
+export interface SalesByItemReport {
+  total_quantity: number;
+  total_taxable_revenue: string;
+  rows: SalesByItemRow[];
+}

@@ -1,0 +1,37 @@
+# Render blueprint — backend API + PostgreSQL (config only, no deploy yet).
+# Prince: Render dashboard me "New Blueprint" se ye repo connect karna hoga;
+# secrets wahan set honge, kabhi repo me nahi. See docs/deployment.md.
+services:
+  - type: web
+    name: classic-hosiery-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: classic-hosiery-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: BUSINESS_STATE_CODE
+        value: "07"
+      # Set to the deployed frontend origin, e.g. https://<app>.vercel.app
+      - key: CORS_ORIGINS
+        sync: false
+      # Optional LLM assistant; empty = rule-based fallback.
+      - key: LLM_PROVIDER
+        value: rule_based
+      - key: LLM_API_KEY
+        sync: false
+
+databases:
+  - name: classic-hosiery-db
+    plan: free
+    databaseName: classic_hosiery

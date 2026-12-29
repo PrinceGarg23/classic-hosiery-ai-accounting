@@ -115,3 +115,13 @@ All routes except `GET /health` and `POST /api/v1/auth/login` require
 Roles: `admin` (everything incl. user management), `staff`,
 `accountant`. Assistant answers include a `provider` field
 (`rule_based` unless an LLM key is configured).
+
+## Reports (Phase 3)
+
+All require auth. Money values are decimal strings.
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/reports/gst-summary?year=&month=` | Monthly output tax (sales) vs input credit (purchases), net payable. Defaults to current month. |
+| GET | `/reports/party-ledger?entry_type=sale&as_of=` | Per-party outstanding balance with ageing buckets (0-30 / 31-60 / 61-90 / 90+ days). `entry_type=purchase` for supplier dues. |
+| GET | `/reports/sales-by-item?start_date=&end_date=` | Item-wise quantity + taxable revenue, best sellers first. Defaults to current month. |
